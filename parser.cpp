@@ -10,7 +10,7 @@
 
 const char* IF_word = "if"; // подумать может что-то из дурака там много если
 const char* ASSIGNMENT_word = "="; //
-const char* SEPARATOR_word = ";"; //будет хой
+const char* SEPARATOR_word = ";"; //будет ХОЙ
 //----------------------------------------------------------
 const char* arr_func[] = {"+", "-", "*", "/", "pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
 const char* arr_unary_func[] = {"sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
