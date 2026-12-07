@@ -1,0 +1,303 @@
+#include <stdio.h>
+#include <assert.h>
+#include <string.h>
+
+#include "dsl.h"
+#include "defines.h"
+#include "tree_base_func.h"
+#include "parser.h"
+//----------------------------------------------------------
+const char* arr_func[] = {"+", "-", "*", "/", "pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
+const char* arr_unary_func[] = {"sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
+const char* arr_binary_func[] = {"+", "-", "*", "/", "pow", "log"};
+//-----------------------------------------------------------
+node_t* get_G(str_context* context, variable_arr* arr_of_var){
+    assert(context);
+    assert(arr_of_var); 
+    context->pos = 0;
+
+    node_t* root = get_E(context, arr_of_var);
+    if(context->str[context->pos] != '$'){
+        syntax_err();
+    }  
+    context->pos++;
+
+    return root; 
+}
+//-----------------------------------------------------------
+node_t* get_E(str_context* context, variable_arr* arr_of_var){
+    assert(context);
+    assert(arr_of_var);
+
+    node_t* head_node = get_T(context, arr_of_var);
+    while(context->str[context->pos] == '+' || context->str[context->pos] == '-'){
+        int op = context->str[context->pos];
+        context->pos++;
+        node_t* node = get_T(context, arr_of_var);
+        if(op == '+'){
+            node_t* add_node = _ADD();
+            link_nodes(add_node, head_node, node);
+            head_node = add_node;
+        }
+        else{
+            node_t* sub_node = _SUB();
+            link_nodes(sub_node, head_node, node);
+            head_node = sub_node;
+        } 
+    } 
+    return head_node;
+}
+//-----------------------------------------------------------
+node_t* get_T(str_context* context, variable_arr* arr_of_var){
+    assert(context);
+    assert(arr_of_var);
+
+    node_t* head_node = get_P(context, arr_of_var);
+    while(context->str[context->pos] == '*' || context->str[context->pos] == '/'){
+        int op = context->str[context->pos];
+        context->pos++;
+        node_t* node = get_P(context, arr_of_var);
+        if(op == '*'){
+            node_t* mul_node = _MUL();
+            link_nodes(mul_node, head_node, node);
+            head_node = mul_node;
+        }
+        else{
+            node_t* div_node = _DIV();
+            link_nodes(div_node, head_node, node);
+            head_node = div_node;
+        } 
+    } 
+    return head_node;
+}
+//-----------------------------------------------------------
+node_t* get_P(str_context* context, variable_arr* arr_of_var){
+    assert(context);
+    assert(arr_of_var);
+    if(context->str[context->pos] == '('){
+        context->pos++;
+        node_t* node = get_E(context, arr_of_var);
+        assert(context->str[context->pos] == ')');
+        context->pos++;
+        return node;
+    }
+    else if((context->str[context->pos] >= 'a' && context->str[context->pos] <= 'z') ||
+            (context->str[context->pos] >= 'A' && context->str[context->pos] <= 'Z')){
+        node_t* node = get_F(context, arr_of_var);
+        if(node == NULL) return get_V(context, arr_of_var);
+        return node;
+    }
+    else{
+        return get_N(context, arr_of_var);
+    }
+}
+//-----------------------------------------------------------
+node_t* get_N(str_context* context, variable_arr* arr_of_var){
+    assert(context);
+    assert(arr_of_var);
+
+    int val = 0;
+    int num_of_trans = 0;
+    while(context->str[context->pos] >= '0' && context->str[context->pos] <= '9'){
+        val = val * 10 + context->str[context->pos] - '0';
+        context->pos++; 
+        num_of_trans++;
+    }
+    if(num_of_trans == 0){
+        syntax_err();
+    }
+
+    node_t* node = _NUM(val);
+
+    return node;
+}
+//-----------------------------------------------------------
+node_t* get_V(str_context* context, variable_arr* arr_of_var){
+    assert(context);
+    assert(arr_of_var);
+
+    const int start_max_len_var = 3;
+    char* variable_name = (char*) calloc(start_max_len_var + 1, sizeof(char));
+    assert(variable_name);
+    
+    int max_len_of_var = start_max_len_var;
+    int ind_of_char = 0;
+    while((context->str[context->pos] >= 'a' && context->str[context->pos] <= 'z') ||
+          (context->str[context->pos] >= 'A' && context->str[context->pos] <= 'Z')){
+        if(ind_of_char == max_len_of_var){
+            char* new_ptr = (char*) realloc(variable_name, (max_len_of_var + 1 + start_max_len_var) * sizeof(char));
+            assert(new_ptr);
+            variable_name = new_ptr;
+            max_len_of_var += start_max_len_var;
+        }
+
+        variable_name[ind_of_char] = context->str[context->pos];
+        context->pos++; 
+        ind_of_char++;
+    }
+
+
+    //сделать функцию
+
+    int code_of_var = -1;
+    for(size_t i = 0; i < arr_of_var->num_of_vars; i++){
+        if(strcmp((arr_of_var->arr)[i].name, variable_name) == 0){
+            code_of_var = i;
+            break;
+        }
+    }
+
+    if(code_of_var >= 0) return _VAR(code_of_var);
+
+    variable new_variable = {};
+    new_variable.name = variable_name;
+
+    variable* ptr = (variable*) realloc(arr_of_var->arr, (arr_of_var->num_of_vars + 1) * sizeof(variable));
+    assert(ptr);
+    arr_of_var->arr = ptr;
+    arr_of_var->num_of_vars++;
+    arr_of_var->arr[arr_of_var->num_of_vars - 1] = new_variable; 
+
+    printf("NEW VARIABLE!\n");
+    code_of_var = arr_of_var->num_of_vars - 1;
+
+    return _VAR(code_of_var);
+}
+//-----------------------------------------------------------
+node_t* get_F(str_context* context, variable_arr* arr_of_var){
+    assert(context);
+    assert(arr_of_var);
+
+    const int start_pos = context->pos;
+    const int start_max_len_func = 10;
+    char* func_name = (char*) calloc(start_max_len_func + 1, sizeof(char));
+    assert(func_name);
+    
+    int max_len_of_func = start_max_len_func;
+    int ind_of_char = 0;
+    while((context->str[context->pos] >= 'a' && context->str[context->pos] <= 'z') ||
+          (context->str[context->pos] >= 'A' && context->str[context->pos] <= 'Z')){
+        if(ind_of_char == max_len_of_func){
+            char* new_ptr = (char*) realloc(func_name, (max_len_of_func + 1 + start_max_len_func) * sizeof(char));
+            assert(new_ptr);
+            func_name = new_ptr;
+            max_len_of_func += start_max_len_func;
+        }
+
+        func_name[ind_of_char] = context->str[context->pos];
+        context->pos++; 
+        ind_of_char++;
+    }
+
+    int code_of_func = word_is_func(func_name);
+    if(code_of_func < 0){
+        context->pos = start_pos;
+        return NULL;
+    }
+
+    if(word_is_unary_func(func_name)){
+        node_t* op_node = get_UN_F(context, arr_of_var, (type_of_operation) code_of_func);
+        free(func_name);
+        return op_node;
+    }
+    if(word_is_binary_func(func_name)){
+        node_t* op_node = get_BIN_F(context, arr_of_var, (type_of_operation) code_of_func);
+        free(func_name);
+        return op_node;
+    }
+
+    syntax_err();
+    return NULL;
+
+}
+//-----------------------------------------------------------
+int word_is_func(const char* str){
+    assert(str);
+
+    int code_of_func = -1;
+    size_t count_func = sizeof(arr_func) / sizeof(arr_func[0]);
+    for(size_t i = 0; i < count_func; i++){
+        if(strcmp(arr_func[i], str) == 0){
+            code_of_func = i;
+            break;
+        }
+    }
+
+    return code_of_func;
+}
+//-----------------------------------------------------------
+bool word_is_unary_func(const char* str){
+    assert(str);
+
+    size_t count_func = sizeof(arr_unary_func) / sizeof(arr_unary_func[0]);
+    for(size_t i = 0; i < count_func; i++){
+        if(strcmp(arr_unary_func[i], str) == 0){
+            return true;
+        }
+    }
+
+    return false;
+}
+//-----------------------------------------------------------
+bool word_is_binary_func(const char* str){
+    assert(str);
+
+    size_t count_func = sizeof(arr_binary_func) / sizeof(arr_binary_func[0]);
+    for(size_t i = 0; i < count_func; i++){
+        if(strcmp(arr_binary_func[i], str) == 0){
+            return true;
+        }
+    }
+
+    return false;
+}
+//-----------------------------------------------------------
+node_t* get_UN_F(str_context* context, variable_arr* arr_of_var, type_of_operation op_type){
+    assert(context);
+    assert(arr_of_var);
+
+    if(context->str[context->pos] == '('){
+        node_t* op_node = _OP(op_type);
+        context->pos++;
+        node_t* op_argument = get_E(context, arr_of_var);
+        if(context->str[context->pos] != ')') syntax_err();
+        context->pos++;
+        link_nodes(op_node, op_argument, NULL);
+        return op_node;
+    }
+
+   syntax_err();
+   return NULL;
+}
+//-----------------------------------------------------------
+node_t* get_BIN_F(str_context* context, variable_arr* arr_of_var, type_of_operation op_type){
+    assert(context);
+    assert(arr_of_var);
+
+    if(context->str[context->pos] == '('){
+        node_t* op_node = _OP(op_type);
+
+        context->pos++;
+        node_t* op_argument1 = get_E(context, arr_of_var);
+        if(context->str[context->pos] != ')') syntax_err();        
+        context->pos++;
+
+        if(context->str[context->pos] != '(') syntax_err();
+        context->pos++;
+        node_t* op_argument2 = get_E(context, arr_of_var);
+        if(context->str[context->pos] != ')') syntax_err();        
+        context->pos++;
+
+        link_nodes(op_node, op_argument1, op_argument2);
+        return op_node;
+    }
+
+   syntax_err();
+   return NULL;
+}
+//-----------------------------------------------------------
+int syntax_err(){
+    assert(strcmp("syntax error in string", "0") == 0);
+    return 0;
+}
+

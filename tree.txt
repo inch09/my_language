@@ -1,0 +1,8 @@
+digraph{
+node00000249430b14f0[shape = circle, label = "+", style = "filled", fillcolor = "#8cd1e4"];
+node00000249430b1430[shape = Mrecord, label = "1", style = "filled", fillcolor = "#f79eef"];
+node00000249430b14c0[shape = square, label = "x", style = "filled", fillcolor = "#fff0b6"];
+{rank = same; node00000249430b1430; node00000249430b14c0};
+node00000249430b14f0->node00000249430b1430;
+node00000249430b14f0->node00000249430b14c0;
+}
