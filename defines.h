@@ -3,12 +3,12 @@
 
 //-----------------------------------------------------------------
 enum type_of_node{
-    OP  = 0,
+    FUNC  = 0,
     VAR = 1,
     NUM = 2
 };
 //-----------------------------------------------------------------
-enum type_of_operation{
+enum type_of_function{
     ADD = 0,
     SUB = 1,
     MUL = 2,
@@ -42,7 +42,7 @@ enum type_of_variable{
 //-----------------------------------------------------------------
 union node_value{
     double num;
-    type_of_operation op_type;
+    type_of_function func_type;
     int var;
 };
 //-----------------------------------------------------------------
@@ -54,20 +54,20 @@ struct node_t{
     node_t* parent;
 };
 //-----------------------------------------------------------------
-const node_value add_union =    {.op_type = ADD};
-const node_value sub_union =    {.op_type = SUB}; 
-const node_value mul_union =    {.op_type = MUL}; 
-const node_value div_union =    {.op_type = DIV}; 
-const node_value pow_union =    {.op_type = POW}; 
-const node_value log_union =    {.op_type = LOG}; 
-const node_value sin_union =    {.op_type = SIN}; 
-const node_value cos_union =    {.op_type = COS}; 
-const node_value tg_union =     {.op_type = TG}; 
-const node_value ctg_union =    {.op_type = CTG};
-const node_value arcsin_union = {.op_type = ARCSIN}; 
-const node_value arccos_union = {.op_type = ARCCOS}; 
-const node_value arctg_union =  {.op_type = ARCTG}; 
-const node_value arcctg_union = {.op_type = ARCCTG}; 
+const node_value add_union =    {.func_type = ADD};
+const node_value sub_union =    {.func_type = SUB}; 
+const node_value mul_union =    {.func_type = MUL}; 
+const node_value div_union =    {.func_type = DIV}; 
+const node_value pow_union =    {.func_type = POW}; 
+const node_value log_union =    {.func_type = LOG}; 
+const node_value sin_union =    {.func_type = SIN}; 
+const node_value cos_union =    {.func_type = COS}; 
+const node_value tg_union =     {.func_type = TG}; 
+const node_value ctg_union =    {.func_type = CTG};
+const node_value arcsin_union = {.func_type = ARCSIN}; 
+const node_value arccos_union = {.func_type = ARCCOS}; 
+const node_value arctg_union =  {.func_type = ARCTG}; 
+const node_value arcctg_union = {.func_type = ARCCTG}; 
 //-----------------------------------------------------------------
 const node_value var_x = {.var = X};
 const node_value var_y = {.var = Y};

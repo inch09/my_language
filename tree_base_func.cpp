@@ -13,8 +13,8 @@ node_t* create_node(type_of_node type, node_value val, node_t* left, node_t* rig
 
     new_node->type = type;    
     switch(type){
-        case OP:
-            (new_node->val).op_type = val.op_type;
+        case FUNC:
+            (new_node->val).func_type = val.func_type;
             break;
         case VAR:
             (new_node->val).var = val.var;
@@ -48,11 +48,11 @@ node_t* create_var_node(type_of_node type, int var, node_t* left, node_t* right,
     return new_node;
 }
 //-----------------------------------------------------------------
-node_t* create_op_node(type_of_node type, type_of_operation oper, node_t* left, node_t* right, node_t* parent){
-    assert(type == OP);
+node_t* create_func_node(type_of_node type, type_of_function func, node_t* left, node_t* right, node_t* parent){
+    assert(type == FUNC);
 
-    node_value union_oper = {.op_type = oper};
-    node_t* new_node = create_node(OP, union_oper, left, right, parent);
+    node_value union_oper = {.func_type = func};
+    node_t* new_node = create_node(FUNC, union_oper, left, right, parent);
     return new_node;
 }
 //-----------------------------------------------------------------
@@ -132,8 +132,8 @@ void create_node_viz(node_t* node, FILE* viz_file, variable_arr* arr){
     assert(viz_file);
 
     switch(node->type){
-        case OP:
-            create_op_node_viz(node, viz_file);
+        case FUNC:
+            create_func_node_viz(node, viz_file);
             break;
         case VAR:
             create_var_node_viz(node, viz_file, arr);
@@ -154,15 +154,15 @@ void create_node_viz(node_t* node, FILE* viz_file, variable_arr* arr){
     }
 }
 //----------------------------------------------------------------------------
-void create_op_node_viz(node_t* node, FILE* viz_file){
+void create_func_node_viz(node_t* node, FILE* viz_file){
     assert(node);
     assert(viz_file);
-    assert(node->type == OP);
+    assert(node->type == FUNC);
 
     const size_t max_size_of_oper_name = 10;
     char oper_name[max_size_of_oper_name] = "";
 
-    switch ((node->val).op_type)
+    switch ((node->val).func_type)
     {
     case ADD:
         strcpy(oper_name, "+");
@@ -277,8 +277,8 @@ node_t* node_copy(node_t* node){
 
     copy_node->type = node->type;
     switch(node->type){
-        case OP:
-            (copy_node->val).op_type = (node->val).op_type;
+        case FUNC:
+            (copy_node->val).func_type = (node->val).func_type;
             break;
         case VAR:
             (copy_node->val).var = (node->val).var;
@@ -303,8 +303,8 @@ node_t* node_copy_without_new_node(node_t* node_copy_to, node_t* node_copy_from)
 
     node_copy_to->type   = node_copy_from->type;
     switch(node_copy_from->type){
-        case OP:
-            (node_copy_to->val).op_type = (node_copy_from->val).op_type;
+        case FUNC:
+            (node_copy_to->val).func_type = (node_copy_from->val).func_type;
             break;
         case VAR:
             (node_copy_to->val).var = (node_copy_from->val).var;

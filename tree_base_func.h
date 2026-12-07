@@ -7,7 +7,7 @@
 node_t* create_node(type_of_node type, node_value val, node_t* left, node_t* right, node_t* parent);
 node_t* create_num_node(type_of_node type, double num, node_t* left, node_t* right, node_t* parent);
 node_t* create_var_node(type_of_node type, int var, node_t* left, node_t* right, node_t* parent);
-node_t* create_op_node(type_of_node type, type_of_operation oper, node_t* left, node_t* right, node_t* parent);
+node_t* create_func_node(type_of_node type, type_of_function func, node_t* left, node_t* right, node_t* parent);
 void delete_node(node_t* node);
 void delete_tree(node_t* node);
 //-----------------------------------------------------------------

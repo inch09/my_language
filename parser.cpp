@@ -201,12 +201,12 @@ node_t* get_F(str_context* context, variable_arr* arr_of_var){
     }
 
     if(word_is_unary_func(func_name)){
-        node_t* op_node = get_UN_F(context, arr_of_var, (type_of_operation) code_of_func);
+        node_t* op_node = get_UN_F(context, arr_of_var, (type_of_function) code_of_func);
         free(func_name);
         return op_node;
     }
     if(word_is_binary_func(func_name)){
-        node_t* op_node = get_BIN_F(context, arr_of_var, (type_of_operation) code_of_func);
+        node_t* op_node = get_BIN_F(context, arr_of_var, (type_of_function) code_of_func);
         free(func_name);
         return op_node;
     }
@@ -257,12 +257,12 @@ bool word_is_binary_func(const char* str){
     return false;
 }
 //-----------------------------------------------------------
-node_t* get_UN_F(str_context* context, variable_arr* arr_of_var, type_of_operation op_type){
+node_t* get_UN_F(str_context* context, variable_arr* arr_of_var, type_of_function func_type){
     assert(context);
     assert(arr_of_var);
 
     if(context->str[context->pos] == '('){
-        node_t* op_node = _OP(op_type);
+        node_t* op_node = _OP(func_type);
         context->pos++;
         node_t* op_argument = get_E(context, arr_of_var);
         if(context->str[context->pos] != ')') syntax_err();
@@ -275,12 +275,12 @@ node_t* get_UN_F(str_context* context, variable_arr* arr_of_var, type_of_operati
    return NULL;
 }
 //-----------------------------------------------------------
-node_t* get_BIN_F(str_context* context, variable_arr* arr_of_var, type_of_operation op_type){
+node_t* get_BIN_F(str_context* context, variable_arr* arr_of_var, type_of_function func_type){
     assert(context);
     assert(arr_of_var);
 
     if(context->str[context->pos] == '('){
-        node_t* op_node = _OP(op_type);
+        node_t* op_node = _OP(func_type);
 
         context->pos++;
         node_t* op_argument1 = get_E(context, arr_of_var);
