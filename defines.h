@@ -1,9 +1,6 @@
 #ifndef DEFINES_H
 #define DEFINES_H
 
-extern const char* arr_operations[]; 
-extern const char* arr_variables[];
-
 //-----------------------------------------------------------------
 enum type_of_node{
     OP  = 0,

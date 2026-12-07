@@ -22,6 +22,7 @@ bool word_is_binary_func(const char* str);
 node_t* get_UN_F(str_context* context, variable_arr* arr_of_var, type_of_operation op_type);
 node_t* get_BIN_F(str_context* context, variable_arr* arr_of_var, type_of_operation op_type);
 //-----------------------------------------------------------
+bool is_next_word_like_this(str_context* context, const char* word_of_interest);
 int syntax_err();
 
 #endif

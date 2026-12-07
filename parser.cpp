@@ -6,6 +6,11 @@
 #include "defines.h"
 #include "tree_base_func.h"
 #include "parser.h"
+
+
+const char* IF_word = "if"; // подумать может что-то из дурака там много если
+const char* ASSIGNMENT_word = "="; //
+const char* SEPARATOR_word = ";"; //будет хой
 //----------------------------------------------------------
 const char* arr_func[] = {"+", "-", "*", "/", "pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
 const char* arr_unary_func[] = {"sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
@@ -294,6 +299,55 @@ node_t* get_BIN_F(str_context* context, variable_arr* arr_of_var, type_of_operat
 
    syntax_err();
    return NULL;
+}
+//-----------------------------------------------------------
+node_t* get_ASSIGNMENT(str_context* context, variable_arr* arr_of_var){
+    assert(context);
+    assert(arr_of_var);
+
+    int start_pos = context->pos;
+    //нужно проверить что get_V() нахдит переменную
+    node_t* variable_node = get_V(context, arr_of_var);
+    if(variable_node == NULL){
+        syntax_err();
+        return NULL;
+    }
+
+
+    bool is_next_word_assignment = is_next_word_like_this(context, ASSIGNMENT_word);
+    if(!is_next_word_assignment){
+        context->pos = start_pos;
+        syntax_err();
+        return NULL;
+    }
+
+    node_t* arg_of_assignment = get_E(context, arr_of_var);
+    node_t* assignment_node = 
+    link_nodes(assignment_node, variable_node, arg_of_assignment);
+
+
+}
+//-----------------------------------------------------------
+bool is_next_word_like_this(str_context* context, const char* word_of_interest){
+    assert(context);
+    assert(word_of_interest);
+
+    int start_pos = context->pos;
+    size_t len_of_interest_word = strlen(word_of_interest);
+    bool is_next_word_interest = true;
+    for(size_t i = 0; i < len_of_interest_word; i++){
+        if(context->str[context->pos + i] != word_of_interest[i]){
+            is_next_word_interest = false;
+            break;
+        }
+    }
+
+    context->pos++;
+    if(!is_next_word_interest){
+        return false;
+    }
+
+    return true;
 }
 //-----------------------------------------------------------
 int syntax_err(){
