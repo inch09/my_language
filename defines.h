@@ -3,9 +3,10 @@
 
 //-----------------------------------------------------------------
 enum type_of_node{
-    FUNC  = 0,
-    VAR = 1,
-    NUM = 2
+    FUNC = 0,
+    OP   = 1,
+    VAR  = 2,
+    NUM  = 3
 };
 //-----------------------------------------------------------------
 enum type_of_function{
@@ -23,6 +24,10 @@ enum type_of_function{
     ARCCOS = 11,
     ARCTG = 12,
     ARCCTG = 13
+};
+//-----------------------------------------------------------------
+enum type_of_operation{
+    ASSIGN = 0
 };
 //-----------------------------------------------------------------
 struct variable{
@@ -43,6 +48,7 @@ enum type_of_variable{
 union node_value{
     double num;
     type_of_function func_type;
+    type_of_operation oper_type;
     int var;
 };
 //-----------------------------------------------------------------

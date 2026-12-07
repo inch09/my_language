@@ -1,7 +1,8 @@
 #ifndef DSL_H
 #define DSL_H
 //----------------------------------------------------------------- 
-#define _OP(func)   create_op_node(FUNC, func, NULL, NULL, NULL)
+#define _FUNC(func) create_func_node(FUNC, func, NULL, NULL, NULL)
+#define _OP(oper) create_op_node(OP, oper, NULL, NULL, NULL)
 #define _ADD()    create_node(FUNC, add_union, NULL, NULL, NULL)
 #define _SUB()    create_node(FUNC, sub_union, NULL, NULL, NULL)
 #define _MUL()    create_node(FUNC, mul_union, NULL, NULL, NULL)

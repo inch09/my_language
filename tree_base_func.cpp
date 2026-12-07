@@ -16,6 +16,9 @@ node_t* create_node(type_of_node type, node_value val, node_t* left, node_t* rig
         case FUNC:
             (new_node->val).func_type = val.func_type;
             break;
+        case OP:
+            (new_node->val).oper_type = val.oper_type;
+            break;
         case VAR:
             (new_node->val).var = val.var;
             break;
@@ -51,8 +54,16 @@ node_t* create_var_node(type_of_node type, int var, node_t* left, node_t* right,
 node_t* create_func_node(type_of_node type, type_of_function func, node_t* left, node_t* right, node_t* parent){
     assert(type == FUNC);
 
-    node_value union_oper = {.func_type = func};
-    node_t* new_node = create_node(FUNC, union_oper, left, right, parent);
+    node_value union_func = {.func_type = func};
+    node_t* new_node = create_node(FUNC, union_func, left, right, parent);
+    return new_node;
+}
+//-----------------------------------------------------------------
+node_t* create_op_node(type_of_node type, type_of_operation oper, node_t* left, node_t* right, node_t* parent){
+    assert(type == OP);
+
+    node_value union_oper = {.oper_type = oper};
+    node_t* new_node = create_node(OP, union_oper, left, right, parent);
     return new_node;
 }
 //-----------------------------------------------------------------
@@ -135,6 +146,9 @@ void create_node_viz(node_t* node, FILE* viz_file, variable_arr* arr){
         case FUNC:
             create_func_node_viz(node, viz_file);
             break;
+        case OP:
+            create_op_node_viz(node, viz_file);
+            break;
         case VAR:
             create_var_node_viz(node, viz_file, arr);
             break;
@@ -159,59 +173,79 @@ void create_func_node_viz(node_t* node, FILE* viz_file){
     assert(viz_file);
     assert(node->type == FUNC);
 
-    const size_t max_size_of_oper_name = 10;
-    char oper_name[max_size_of_oper_name] = "";
+    const size_t max_size_of_func_name = 100;
+    char func_name[max_size_of_func_name] = "";
 
     switch ((node->val).func_type)
     {
     case ADD:
-        strcpy(oper_name, "+");
+        strcpy(func_name, "+");
         break;  
     case SUB:
-        strcpy(oper_name, "-");
+        strcpy(func_name, "-");
         break;
     case MUL:
-        strcpy(oper_name, "*");
+        strcpy(func_name, "*");
         break;
     case DIV:
-        strcpy(oper_name, "/");
+        strcpy(func_name, "/");
         break;
     case POW:   
-        strcpy(oper_name, "^");
+        strcpy(func_name, "^");
         break;
     case LOG:
-        strcpy(oper_name, "log");
+        strcpy(func_name, "log");
         break;
     case SIN:
-        strcpy(oper_name, "sin");
+        strcpy(func_name, "sin");
         break;
     case COS:
-        strcpy(oper_name, "cos");
+        strcpy(func_name, "cos");
         break;
     case TG:
-        strcpy(oper_name, "tg");
+        strcpy(func_name, "tg");
         break;  
     case CTG:
-        strcpy(oper_name, "ctg");
+        strcpy(func_name, "ctg");
         break;        
     case ARCSIN:
-        strcpy(oper_name, "arcsin");
+        strcpy(func_name, "arcsin");
         break;
     case ARCCOS:
-        strcpy(oper_name, "arccos");
+        strcpy(func_name, "arccos");
         break;
     case ARCTG:
-        strcpy(oper_name, "arctg");
+        strcpy(func_name, "arctg");
         break;  
     case ARCCTG:
-        strcpy(oper_name, "arcctg");
+        strcpy(func_name, "arcctg");
         break;                
+    default:
+        printf("Invalid type of function\n");
+        break;
+    }
+    fprintf(viz_file, "node%p[shape = circle, label = \"%s\", style = \"filled\", fillcolor = \"#8cd1e4\"];\n", (void*) node, func_name);
+}
+//----------------------------------------------------------------------------
+void create_op_node_viz(node_t* node, FILE* viz_file){
+    assert(node);
+    assert(viz_file);
+    assert(node->type == OP);
+
+    const size_t max_size_of_oper_name = 100;
+    char oper_name[max_size_of_oper_name] = "";
+
+    switch ((node->val).func_type)
+    {
+    case ASSIGN:
+        strcpy(oper_name, "=");
+        break;  
     default:
         printf("Invalid type of operatiom\n");
         break;
     }
-    fprintf(viz_file, "node%p[shape = circle, label = \"%s\", style = \"filled\", fillcolor = \"#8cd1e4\"];\n", (void*) node, oper_name);
-
+    fprintf(viz_file, "node%p[shape = triangle, label = \"%s\", style = \"filled\", fillcolor = \"#8cd1e4\"];\n", (void*) node, oper_name);
+    // изменить цвет
 }
 //----------------------------------------------------------------------------
 void create_var_node_viz(node_t* node, FILE* viz_file, variable_arr* arr){
@@ -280,6 +314,9 @@ node_t* node_copy(node_t* node){
         case FUNC:
             (copy_node->val).func_type = (node->val).func_type;
             break;
+        case OP:
+            (copy_node->val).oper_type = (node->val).oper_type;
+            break;
         case VAR:
             (copy_node->val).var = (node->val).var;
             break;
@@ -305,6 +342,9 @@ node_t* node_copy_without_new_node(node_t* node_copy_to, node_t* node_copy_from)
     switch(node_copy_from->type){
         case FUNC:
             (node_copy_to->val).func_type = (node_copy_from->val).func_type;
+            break;
+        case OP:
+            (node_copy_to->val).oper_type = (node_copy_from->val).oper_type;
             break;
         case VAR:
             (node_copy_to->val).var = (node_copy_from->val).var;

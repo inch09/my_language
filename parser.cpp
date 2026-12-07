@@ -21,7 +21,7 @@ node_t* get_G(str_context* context, variable_arr* arr_of_var){
     assert(arr_of_var); 
     context->pos = 0;
 
-    node_t* root = get_E(context, arr_of_var);
+    node_t* root = get_ASSIGNMENT(context, arr_of_var);
     if(context->str[context->pos] != '$'){
         syntax_err();
     }  
@@ -262,7 +262,7 @@ node_t* get_UN_F(str_context* context, variable_arr* arr_of_var, type_of_functio
     assert(arr_of_var);
 
     if(context->str[context->pos] == '('){
-        node_t* op_node = _OP(func_type);
+        node_t* op_node = _FUNC(func_type);
         context->pos++;
         node_t* op_argument = get_E(context, arr_of_var);
         if(context->str[context->pos] != ')') syntax_err();
@@ -280,7 +280,7 @@ node_t* get_BIN_F(str_context* context, variable_arr* arr_of_var, type_of_functi
     assert(arr_of_var);
 
     if(context->str[context->pos] == '('){
-        node_t* op_node = _OP(func_type);
+        node_t* op_node = _FUNC(func_type);
 
         context->pos++;
         node_t* op_argument1 = get_E(context, arr_of_var);
@@ -322,17 +322,19 @@ node_t* get_ASSIGNMENT(str_context* context, variable_arr* arr_of_var){
     }
 
     node_t* arg_of_assignment = get_E(context, arr_of_var);
-    node_t* assignment_node = 
+    node_t* assignment_node = _OP(ASSIGN);// dsl
     link_nodes(assignment_node, variable_node, arg_of_assignment);
 
 
+    //проверка завершающего символа
+    return assignment_node;
 }
 //-----------------------------------------------------------
 bool is_next_word_like_this(str_context* context, const char* word_of_interest){
     assert(context);
     assert(word_of_interest);
 
-    int start_pos = context->pos;
+    //int start_pos = context->pos;
     size_t len_of_interest_word = strlen(word_of_interest);
     bool is_next_word_interest = true;
     for(size_t i = 0; i < len_of_interest_word; i++){
