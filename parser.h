@@ -23,6 +23,7 @@ node_t* get_UN_F(str_context* context, variable_arr* arr_of_var, type_of_functio
 node_t* get_BIN_F(str_context* context, variable_arr* arr_of_var, type_of_function op_type);
 node_t* get_ASSIGNMENT(str_context* context, variable_arr* arr_of_var);
 node_t* get_IF(str_context* context, variable_arr* arr_of_var);
+node_t* get_OP(str_context* context, variable_arr* arr_of_var, type_of_operation* oper);
 //-----------------------------------------------------------
 bool is_next_word_like_this(str_context* context, const char* word_of_interest);
 int syntax_err();

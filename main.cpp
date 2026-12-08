@@ -10,7 +10,7 @@ int main(){
     FILE* viz_file = fopen("tree.txt", "w");
     assert(viz_file); 
 
-    char str[50] = "if(1+(pow(y)(sin(x+1))-1)/2)x=2$";
+    char str[1000] = "hui=1+(pow(y)(sin(x+1))-1)/2$";
 
     variable_arr arr_of_var = {};
     str_context context = {};

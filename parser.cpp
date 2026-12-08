@@ -21,7 +21,8 @@ node_t* get_G(str_context* context, variable_arr* arr_of_var){
     assert(arr_of_var); 
     context->pos = 0;
 
-    node_t* root = get_IF(context, arr_of_var);
+    type_of_operation oper = ASSIGN;
+    node_t* root = get_OP(context, arr_of_var, &oper);
     if(context->str[context->pos] != '$'){
         syntax_err();
     }  
@@ -309,7 +310,6 @@ node_t* get_ASSIGNMENT(str_context* context, variable_arr* arr_of_var){
     //нужно проверить что get_V() нахдит переменную
     node_t* variable_node = get_V(context, arr_of_var);
     if(variable_node == NULL){
-        syntax_err();
         return NULL;
     }
 
@@ -317,7 +317,6 @@ node_t* get_ASSIGNMENT(str_context* context, variable_arr* arr_of_var){
     bool is_next_word_assignment = is_next_word_like_this(context, ASSIGNMENT_word);
     if(!is_next_word_assignment){
         context->pos = start_pos;
-        syntax_err();
         return NULL;
     }
 
@@ -339,7 +338,6 @@ node_t* get_IF(str_context* context, variable_arr* arr_of_var){
     bool is_next_word_if = is_next_word_like_this(context, IF_word);
     if(!is_next_word_if){
         context->pos = start_pos;
-        syntax_err();
         return NULL;
     }
 
@@ -352,15 +350,37 @@ node_t* get_IF(str_context* context, variable_arr* arr_of_var){
             return NULL;
         }
         context->pos++;
-        node_t* arg_of_if = get_ASSIGNMENT(context, arr_of_var);        
-        node_t* if_node = _OP(IF);
-        link_nodes(if_node, condition_of_if, arg_of_if);
+        type_of_operation oper = ASSIGN;
+        node_t* arg_of_if = get_OP(context, arr_of_var, &oper);        
+        node_t* next_op_node = _OP(oper);
+        link_nodes(next_op_node, condition_of_if, arg_of_if);
 
-        return if_node;
+        return next_op_node;
     }
 
     //проверка завершающего символа
     syntax_err();
+    return NULL;
+}
+//-----------------------------------------------------------
+node_t* get_OP(str_context* context, variable_arr* arr_of_var, type_of_operation* oper){
+    assert(context);
+    assert(arr_of_var);
+
+    node_t* if_node = get_IF(context, arr_of_var);
+    if(if_node != NULL){
+        *oper = IF;
+        return if_node;
+    }
+
+    node_t* assign_node = get_ASSIGNMENT(context, arr_of_var);
+    if(assign_node != NULL){
+        *oper = ASSIGN;
+        return assign_node;
+    }
+
+    syntax_err();
+    printf("err\n");
     return NULL;
 }
 //-----------------------------------------------------------

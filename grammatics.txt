@@ -1,0 +1,12 @@
+G ::= OP$;
+E ::= T {['+''-']T}* ;
+T ::= P {['*''/']P}* ;
+P ::= '('E')' | F | V | N;
+N ::= ['0'-'9']+;
+V ::= ['a'-'z']+;
+F ::= UN_F | BIN_F;
+UN_F ::= ["sin""cos" ... "arcctg"] '('E')';
+BIN_F ::= ["pow""log"] '('E')' '('E');
+OP ::= IF | ASSIGN;
+ASSIGN ::= V'='E;
+IF ::= "if"'('E')'OP;
