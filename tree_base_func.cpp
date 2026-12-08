@@ -240,6 +240,9 @@ void create_op_node_viz(node_t* node, FILE* viz_file){
     case ASSIGN:
         strcpy(oper_name, "=");
         break;  
+    case IF:
+        strcpy(oper_name, "if");
+        break;
     default:
         printf("Invalid type of operatiom\n");
         break;

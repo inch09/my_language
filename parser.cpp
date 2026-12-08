@@ -21,7 +21,7 @@ node_t* get_G(str_context* context, variable_arr* arr_of_var){
     assert(arr_of_var); 
     context->pos = 0;
 
-    node_t* root = get_ASSIGNMENT(context, arr_of_var);
+    node_t* root = get_IF(context, arr_of_var);
     if(context->str[context->pos] != '$'){
         syntax_err();
     }  
@@ -330,6 +330,40 @@ node_t* get_ASSIGNMENT(str_context* context, variable_arr* arr_of_var){
     return assignment_node;
 }
 //-----------------------------------------------------------
+node_t* get_IF(str_context* context, variable_arr* arr_of_var){
+    assert(context);
+    assert(arr_of_var);
+
+    int start_pos = context->pos;
+
+    bool is_next_word_if = is_next_word_like_this(context, IF_word);
+    if(!is_next_word_if){
+        context->pos = start_pos;
+        syntax_err();
+        return NULL;
+    }
+
+    if(context->str[context->pos] == '('){
+        printf("yes1\n");
+        context->pos++;
+        node_t* condition_of_if = get_E(context, arr_of_var);
+        if(context->str[context->pos] != ')'){
+            syntax_err();
+            return NULL;
+        }
+        context->pos++;
+        node_t* arg_of_if = get_ASSIGNMENT(context, arr_of_var);        
+        node_t* if_node = _OP(IF);
+        link_nodes(if_node, condition_of_if, arg_of_if);
+
+        return if_node;
+    }
+
+    //проверка завершающего символа
+    syntax_err();
+    return NULL;
+}
+//-----------------------------------------------------------
 bool is_next_word_like_this(str_context* context, const char* word_of_interest){
     assert(context);
     assert(word_of_interest);
@@ -338,17 +372,18 @@ bool is_next_word_like_this(str_context* context, const char* word_of_interest){
     size_t len_of_interest_word = strlen(word_of_interest);
     bool is_next_word_interest = true;
     for(size_t i = 0; i < len_of_interest_word; i++){
-        if(context->str[context->pos + i] != word_of_interest[i]){
+        if(context->str[context->pos] != word_of_interest[i]){
             is_next_word_interest = false;
             break;
         }
+        context->pos++;
     }
 
-    context->pos++;
     if(!is_next_word_interest){
         return false;
     }
 
+    printf("true");
     return true;
 }
 //-----------------------------------------------------------
