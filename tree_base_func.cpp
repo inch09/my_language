@@ -252,6 +252,9 @@ void create_op_node_viz(node_t* node, FILE* viz_file){
     case SEPAR:
         strcpy(oper_name, ";");
         break;
+    case DECLARATION:
+        strcpy(oper_name, "int");
+        break;
     default:
         printf("Invalid type of operatiom\n");
         break;

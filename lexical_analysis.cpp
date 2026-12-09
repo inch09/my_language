@@ -42,6 +42,25 @@ bool skip_whitespaces(str_context* context);
 bool skip_comments(str_context* context);
 //-----------------------------------------------------
 int main(){
+    FILE* viz_file = fopen("tree.txt", "w");
+    assert(viz_file); 
+
+    char str[1000] = "1+(pow(1)(sin(3+1))-1)/2;";
+
+    variable_arr arr_of_var = {};
+    variable x = {.name = "x", .value = 0};
+    variable arr[1] = {x}; 
+    arr_of_var.arr = arr; 
+    arr_of_var.num_of_vars = 1;
+    str_context context = {};
+    context.str = str;
+
+    arr_of_tokens tokens = lexical_analyzis(&context, &arr_of_var);
+    tree_viz(tokens.arr[0], viz_file, &arr_of_var);
+
+    delete_tree(tokens.arr[0]);
+    fclose(viz_file);
+
     return 0;
 }
 //-----------------------------------------------------
@@ -64,31 +83,43 @@ arr_of_tokens lexical_analyzis(str_context* context, variable_arr* arr_of_var){
         node_t* node = NULL; 
         skip_non_signif_symb(context);
         if(is_num(context)){
+            printf("10\n");
             node = get_num(context);
         } 
         else if(is_func(context)){
+            printf("11\n");
             node = get_func(context);
         }
         else if(is_oper(context)){
+            printf("12\n");
             node = get_oper(context);
         }
         else if(is_var(context, arr_of_var)){
+            printf("13\n");
             node = get_var(context, arr_of_var);
         }
         else{
-            syntax_err();
+            syntax_err(context);
+            break;
         }
         assert(node);
 
         if(count_of_tokens == size_of_tokens_arr){
-            node_t** new_arr_ptr = (node_t**) realloc(arr_ptr, size_of_tokens_arr * scale_coeff * sizeof(node_t*));
+            node_t** new_arr_ptr = (node_t**) realloc(tokens.arr, size_of_tokens_arr * scale_coeff * sizeof(node_t*));
             assert(new_arr_ptr);
-            arr_ptr = new_arr_ptr;
+            tokens.arr = new_arr_ptr;
             size_of_tokens_arr *= scale_coeff;
         }
 
         tokens.arr[count_of_tokens] = node;
+        assert(tokens.arr[0]);
         count_of_tokens++;
+    }
+
+    for(size_t i = 0; i < count_of_tokens - 1; i++){
+        printf("i = %d\n", i);
+        assert(tokens.arr[i]);
+        link_nodes(tokens.arr[i], NULL, tokens.arr[i+1]);
     }
 
     return tokens;
@@ -140,6 +171,8 @@ bool is_oper(str_context* context){
     assert(context);
     int start_pos = context->pos;
 
+    printf("symb = <%c>\n", context->str[context->pos]);
+
     bool is_oper = false;
     if(is_next_word_like_this(context, open_bracket)) is_oper = true;
     if(is_next_word_like_this(context, close_bracket)) is_oper = true;
@@ -148,7 +181,21 @@ bool is_oper(str_context* context){
     if(is_next_word_like_this(context, SEPARATOR_word)) is_oper = true;
 
     context->pos = start_pos;
+    printf("is oper = %d\n", is_oper);
     return is_oper;
+}
+//-----------------------------------------------------
+node_t* get_oper(str_context* context){
+    assert(context);
+    // int start_pos = context->pos;
+
+    if(is_next_word_like_this(context, open_bracket)) return _OP(OPBR);
+    if(is_next_word_like_this(context, close_bracket)) return _OP(CLBR);
+    if(is_next_word_like_this(context, IF_word)) return _OP(IF);
+    if(is_next_word_like_this(context, ASSIGNMENT_word)) return _OP(ASSIGN);
+    if(is_next_word_like_this(context, SEPARATOR_word)) return _OP(SEPAR);
+
+    return NULL;
 }
 //-----------------------------------------------------
 bool is_var(str_context* context, variable_arr* arr_of_var){
@@ -174,19 +221,7 @@ node_t* get_var(str_context* context, variable_arr* arr_of_var){
     }
     return NULL;
 }
-//-----------------------------------------------------
-node_t* get_oper(str_context* context){
-    assert(context);
-    // int start_pos = context->pos;
 
-    if(is_next_word_like_this(context, open_bracket)) return _OP(OPBR);
-    if(is_next_word_like_this(context, close_bracket)) return _OP(CLBR);
-    if(is_next_word_like_this(context, IF_word)) return _OP(IF);
-    if(is_next_word_like_this(context, ASSIGNMENT_word)) return _OP(ASSIGN);
-    if(is_next_word_like_this(context, SEPARATOR_word)) return _OP(SEPAR);
-
-    return NULL;
-}
 //-----------------------------------------------------
 void skip_non_signif_symb(str_context* context){
     assert(context);
@@ -223,7 +258,7 @@ bool skip_comments(str_context* context){
             symb_in_comm++;
             if(symb_in_comm > 100){ //тут потом просто проверка на завершуюший символ нужна, пока так чтобы бесконечного цикла не было
                 context->pos = start_pos;
-                syntax_err();
+                syntax_err(context);
             }
         }
     }

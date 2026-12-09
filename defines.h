@@ -32,6 +32,7 @@ enum type_of_operation{
     OPBR = 2, //открыв скобочка
     CLBR = 3, //закр скобочка
     SEPAR = 4,
+    DECLARATION = 5
 };
 //-----------------------------------------------------------------
 struct variable{
