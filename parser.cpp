@@ -306,7 +306,7 @@ node_t* get_ASSIGNMENT(str_context* context, variable_arr* arr_of_var){
     assert(context);
     assert(arr_of_var);
 
-    int start_pos = context->pos;
+    //int start_pos = context->pos;
     //нужно проверить что get_V() нахдит переменную
     node_t* variable_node = get_V(context, arr_of_var);
     if(variable_node == NULL){
@@ -316,7 +316,7 @@ node_t* get_ASSIGNMENT(str_context* context, variable_arr* arr_of_var){
 
     bool is_next_word_assignment = is_next_word_like_this(context, ASSIGNMENT_word);
     if(!is_next_word_assignment){
-        context->pos = start_pos;
+        //context->pos = start_pos;
         return NULL;
     }
 
@@ -333,11 +333,11 @@ node_t* get_IF(str_context* context, variable_arr* arr_of_var){
     assert(context);
     assert(arr_of_var);
 
-    int start_pos = context->pos;
+    //int start_pos = context->pos;
 
     bool is_next_word_if = is_next_word_like_this(context, IF_word);
     if(!is_next_word_if){
-        context->pos = start_pos;
+        //context->pos = start_pos;
         return NULL;
     }
 
@@ -388,7 +388,7 @@ bool is_next_word_like_this(str_context* context, const char* word_of_interest){
     assert(context);
     assert(word_of_interest);
 
-    //int start_pos = context->pos;
+    int start_pos = context->pos;
     size_t len_of_interest_word = strlen(word_of_interest);
     bool is_next_word_interest = true;
     for(size_t i = 0; i < len_of_interest_word; i++){
@@ -400,6 +400,7 @@ bool is_next_word_like_this(str_context* context, const char* word_of_interest){
     }
 
     if(!is_next_word_interest){
+        context->pos = start_pos;
         return false;
     }
 
