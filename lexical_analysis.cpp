@@ -18,6 +18,7 @@ const char* close_bracket = ")";
 const char* IF_word = "if"; // подумать может что-то из дурака там много если
 const char* ASSIGNMENT_word = "="; //
 const char* SEPARATOR_word = ";"; //будет ХОЙ
+const char* DECLARATION_word = "int"; //что-нибудь тоже из сектора
 //-----------------------------------------------------
 const char* arr_func[] = {"+", "-", "*", "/", "pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
 const char* arr_unary_func[] = {"sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
@@ -45,7 +46,7 @@ int main(){
     FILE* viz_file = fopen("tree.txt", "w");
     assert(viz_file); 
 
-    char str[1000] = "1+(pow(1)(sin(3+1))-1)/2;";
+    char str[1000] = "int;1+(pow(1)(sin(3+1))-1)/2;";
 
     variable_arr arr_of_var = {};
     variable x = {.name = "x", .value = 0};
@@ -116,6 +117,7 @@ arr_of_tokens lexical_analyzis(str_context* context, variable_arr* arr_of_var){
         count_of_tokens++;
     }
 
+    // for debug
     for(size_t i = 0; i < count_of_tokens - 1; i++){
         printf("i = %d\n", i);
         assert(tokens.arr[i]);
@@ -179,6 +181,7 @@ bool is_oper(str_context* context){
     if(is_next_word_like_this(context, IF_word)) is_oper = true;
     if(is_next_word_like_this(context, ASSIGNMENT_word)) is_oper = true;
     if(is_next_word_like_this(context, SEPARATOR_word)) is_oper = true;
+    if(is_next_word_like_this(context, DECLARATION_word)) is_oper = true;
 
     context->pos = start_pos;
     printf("is oper = %d\n", is_oper);
@@ -194,6 +197,7 @@ node_t* get_oper(str_context* context){
     if(is_next_word_like_this(context, IF_word)) return _OP(IF);
     if(is_next_word_like_this(context, ASSIGNMENT_word)) return _OP(ASSIGN);
     if(is_next_word_like_this(context, SEPARATOR_word)) return _OP(SEPAR);
+    if(is_next_word_like_this(context, DECLARATION_word)) return _OP(DECLARATION);
 
     return NULL;
 }
