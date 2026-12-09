@@ -404,13 +404,14 @@ bool is_next_word_like_this(str_context* context, const char* word_of_interest){
         return false;
     }
 
-    // char our_symb = context->str[context->pos];
-    // if((our_symb >= '0' && our_symb <= '9') ||
-    //    (our_symb >= 'a' && our_symb <= 'z') ||
-    //    (our_symb >= 'A' && our_symb <= 'Z')) {
-    //     context->pos = start_pos;
-    //     return false;
-    // } 
+    char our_symb = context->str[context->pos];
+    assert(context->pos > 0);
+    char prev_symb = context->str[context->pos - 1]; // этот иф снизу надо получше переписать. он проверяет, что мы по ошибке не проверили только часть слова. то есть не будет совпадения sin и sinduk
+    if(((our_symb >= '0' && our_symb <= '9') || (our_symb >= 'a' && our_symb <= 'z') || (our_symb >= 'A' && our_symb <= 'Z')) &&
+       ((prev_symb >= '0' && prev_symb <= '9') || (prev_symb >= 'a' && our_symb <= 'z') ||(prev_symb >= 'A' && prev_symb <= 'Z'))){
+        context->pos = start_pos;
+        return false;
+    } 
 
     printf("true\n");
     return true;
