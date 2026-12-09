@@ -404,6 +404,14 @@ bool is_next_word_like_this(str_context* context, const char* word_of_interest){
         return false;
     }
 
+    char our_symb = context->str[context->pos];
+    if(our_symb >= '0' && our_symb <= '9' ||
+       our_symb >= 'a' && our_symb <= 'z' ||
+       our_symb >= 'A' && our_symb <= 'Z') {
+        context->pos = start_pos;
+        return false;
+    } 
+
     printf("true");
     return true;
 }

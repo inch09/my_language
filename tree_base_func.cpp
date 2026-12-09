@@ -243,6 +243,12 @@ void create_op_node_viz(node_t* node, FILE* viz_file){
     case IF:
         strcpy(oper_name, "if");
         break;
+    case OPBR:
+        strcpy(oper_name, "(");
+        break;
+    case CLBR:
+        strcpy(oper_name, ")");
+        break;
     default:
         printf("Invalid type of operatiom\n");
         break;
