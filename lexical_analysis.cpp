@@ -23,13 +23,15 @@ const char* arr_func[] = {"+", "-", "*", "/", "pow", "log", "sin", "cos", "tg", 
 const char* arr_unary_func[] = {"sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
 const char* arr_binary_func[] = {"+", "-", "*", "/", "pow", "log"};
 //-----------------------------------------------------
-node_t** lexical_analyzis(str_context* context, variable_arr* arr_of_var);
+arr_of_tokens lexical_analyzis(str_context* context, variable_arr* arr_of_var);
 bool is_num(str_context* context);
 node_t* get_num(str_context* context);
 bool is_func(str_context* context);
 node_t* get_func(str_context* context);
 bool is_oper(str_context* context);
 node_t* get_oper(str_context* context);
+bool is_var(str_context* context, variable_arr* arr_of_var);
+node_t* get_var(str_context* context, variable_arr* arr_of_var);
 //-----------------------------------------------------
 void skip_non_signif_symb(str_context* context);
 bool skip_whitespaces(str_context* context);
@@ -43,35 +45,53 @@ int main(){
     return 0;
 }
 //-----------------------------------------------------
-node_t** lexical_analyzis(str_context* context, variable_arr* arr_of_var){
+arr_of_tokens lexical_analyzis(str_context* context, variable_arr* arr_of_var){
     assert(context);
     assert(arr_of_var);
 
+    const size_t start_len_tokens_arr = 10;
+    const size_t scale_coeff = 2;
+    size_t size_of_tokens_arr = start_len_tokens_arr;
+    
+    arr_of_tokens tokens = {.arr = NULL, .count_tokens = 0};
+    node_t** arr_ptr = (node_t**) calloc(start_len_tokens_arr, sizeof(node_t*)); 
+    assert(arr_ptr);
+    tokens.arr = arr_ptr;
 
+    size_t count_of_tokens = 0;
 
     while(context->str[context->pos] != '\0'){
+        node_t* node = NULL; 
         skip_non_signif_symb(context);
-        char our_symb = context->str[context->pos];
         if(is_num(context)){
-            node_t* node = get_num(context);
-            //добавить в массив узлов
+            node = get_num(context);
         } 
         else if(is_func(context)){
-            node_t* node = get_func(context);
+            node = get_func(context);
         }
         else if(is_oper(context)){
-            node_t* node = get_oper(context);
+            node = get_oper(context);
         }
         else if(is_var(context, arr_of_var)){
-            node_t* node = get_var(context, arr_of_var);
+            node = get_var(context, arr_of_var);
         }
         else{
             syntax_err();
-            return NULL;
+        }
+        assert(node);
+
+        if(count_of_tokens == size_of_tokens_arr){
+            node_t** new_arr_ptr = (node_t**) realloc(arr_ptr, size_of_tokens_arr * scale_coeff * sizeof(node_t*));
+            assert(new_arr_ptr);
+            arr_ptr = new_arr_ptr;
+            size_of_tokens_arr *= scale_coeff;
         }
 
-
+        tokens.arr[count_of_tokens] = node;
+        count_of_tokens++;
     }
+
+    return tokens;
 }
 //-----------------------------------------------------
 bool is_num(str_context* context){
@@ -120,13 +140,15 @@ bool is_oper(str_context* context){
     assert(context);
     int start_pos = context->pos;
 
-    if(is_next_word_like_this(context, open_bracket)) return true;
-    if(is_next_word_like_this(context, close_bracket)) return true;
-    if(is_next_word_like_this(context, IF_word)) return true;
-    if(is_next_word_like_this(context, ASSIGNMENT_word)) return true;
-    if(is_next_word_like_this(context, SEPARATOR_word)) return true;
+    bool is_oper = false;
+    if(is_next_word_like_this(context, open_bracket)) is_oper = true;
+    if(is_next_word_like_this(context, close_bracket)) is_oper = true;
+    if(is_next_word_like_this(context, IF_word)) is_oper = true;
+    if(is_next_word_like_this(context, ASSIGNMENT_word)) is_oper = true;
+    if(is_next_word_like_this(context, SEPARATOR_word)) is_oper = true;
 
-    return false;
+    context->pos = start_pos;
+    return is_oper;
 }
 //-----------------------------------------------------
 bool is_var(str_context* context, variable_arr* arr_of_var){
@@ -155,7 +177,7 @@ node_t* get_var(str_context* context, variable_arr* arr_of_var){
 //-----------------------------------------------------
 node_t* get_oper(str_context* context){
     assert(context);
-    int start_pos = context->pos;
+    // int start_pos = context->pos;
 
     if(is_next_word_like_this(context, open_bracket)) return _OP(OPBR);
     if(is_next_word_like_this(context, close_bracket)) return _OP(CLBR);
