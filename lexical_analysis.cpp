@@ -5,11 +5,35 @@
 #include "parser.h"
 #include "tree_base_func.h"
 //-----------------------------------------------------
+struct arr_of_tokens{
+    node_t** arr;
+    size_t count_tokens;
+};
+//-----------------------------------------------------
 const char* start_comment_word = "//"; //потом что-нибудь с сектором газа придумать
 const char* end_comment_word = "//";
+//-----------------------------------------------------
+const char* open_bracket = "(";
+const char* close_bracket = ")";
+const char* IF_word = "if"; // подумать может что-то из дурака там много если
+const char* ASSIGNMENT_word = "="; //
+const char* SEPARATOR_word = ";"; //будет ХОЙ
+//-----------------------------------------------------
 const char* arr_func[] = {"+", "-", "*", "/", "pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
 const char* arr_unary_func[] = {"sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
 const char* arr_binary_func[] = {"+", "-", "*", "/", "pow", "log"};
+//-----------------------------------------------------
+node_t** lexical_analyzis(str_context* context, variable_arr* arr_of_var);
+bool is_num(str_context* context);
+node_t* get_num(str_context* context);
+bool is_func(str_context* context);
+node_t* get_func(str_context* context);
+bool is_oper(str_context* context);
+node_t* get_oper(str_context* context);
+//-----------------------------------------------------
+void skip_non_signif_symb(str_context* context);
+bool skip_whitespaces(str_context* context);
+bool skip_comments(str_context* context);
 //-----------------------------------------------------
 void skip_non_signif_symb(str_context* context);
 bool skip_whitespaces(str_context* context);
@@ -19,9 +43,11 @@ int main(){
     return 0;
 }
 //-----------------------------------------------------
-void lexical_analyzis(str_context* context, variable_arr* arr_of_var){
+node_t** lexical_analyzis(str_context* context, variable_arr* arr_of_var){
     assert(context);
     assert(arr_of_var);
+
+
 
     while(context->str[context->pos] != '\0'){
         skip_non_signif_symb(context);
@@ -30,17 +56,19 @@ void lexical_analyzis(str_context* context, variable_arr* arr_of_var){
             node_t* node = get_num(context);
             //добавить в массив узлов
         } 
-        else if(our_symb == '('){
-            node_t* node = _OP(OPBR);
-        }  
-        else if(our_symb == ')'){
-            node_t* node = _OP(CLBR);
-        }
         else if(is_func(context)){
             node_t* node = get_func(context);
-        }        ;
-        else if(is_oper(context))        ;
-        else if(is_var(context))         ;
+        }
+        else if(is_oper(context)){
+            node_t* node = get_oper(context);
+        }
+        else if(is_var(context, arr_of_var)){
+            node_t* node = get_var(context, arr_of_var);
+        }
+        else{
+            syntax_err();
+            return NULL;
+        }
 
 
     }
@@ -75,6 +103,7 @@ bool is_func(str_context* context){
     }
     return false;
 }
+
 //-----------------------------------------------------
 node_t* get_func(str_context* context){
     assert(context);
@@ -84,6 +113,56 @@ node_t* get_func(str_context* context){
             return _FUNC((type_of_function) i);
         }
     }
+    return NULL;
+}
+//-----------------------------------------------------
+bool is_oper(str_context* context){
+    assert(context);
+    int start_pos = context->pos;
+
+    if(is_next_word_like_this(context, open_bracket)) return true;
+    if(is_next_word_like_this(context, close_bracket)) return true;
+    if(is_next_word_like_this(context, IF_word)) return true;
+    if(is_next_word_like_this(context, ASSIGNMENT_word)) return true;
+    if(is_next_word_like_this(context, SEPARATOR_word)) return true;
+
+    return false;
+}
+//-----------------------------------------------------
+bool is_var(str_context* context, variable_arr* arr_of_var){
+    assert(context);
+    int start_pos = context->pos;
+    for(size_t i = 0; i < arr_of_var->num_of_vars; i++){
+        if(is_next_word_like_this(context, (arr_of_var->arr)[i].name)){
+            context->pos = start_pos;
+            return true;
+        }
+    }
+    //нужно добавить оператор инициализатор переменной
+    return false;
+}
+
+//-----------------------------------------------------
+node_t* get_var(str_context* context, variable_arr* arr_of_var){
+    assert(context);
+    for(size_t i = 0; i < arr_of_var->num_of_vars; i++){
+        if(is_next_word_like_this(context, (arr_of_var->arr)[i].name)){
+            return _VAR(i);
+        }
+    }
+    return NULL;
+}
+//-----------------------------------------------------
+node_t* get_oper(str_context* context){
+    assert(context);
+    int start_pos = context->pos;
+
+    if(is_next_word_like_this(context, open_bracket)) return _OP(OPBR);
+    if(is_next_word_like_this(context, close_bracket)) return _OP(CLBR);
+    if(is_next_word_like_this(context, IF_word)) return _OP(IF);
+    if(is_next_word_like_this(context, ASSIGNMENT_word)) return _OP(ASSIGN);
+    if(is_next_word_like_this(context, SEPARATOR_word)) return _OP(SEPAR);
+
     return NULL;
 }
 //-----------------------------------------------------
