@@ -223,8 +223,11 @@ void create_op_node_viz(node_t* node, FILE* viz_file){
     const size_t max_size_of_oper_name = 100;
     char oper_name[max_size_of_oper_name] = "";
 
-    switch ((node->val).func_type)
+    switch ((node->val).oper_type)
     {
+    case CONNECT_NODE:
+        strcpy(oper_name, "CONNECT");
+        break;
     case ASSIGN:
         strcpy(oper_name, "=");
         break;  

@@ -1,4 +1,4 @@
-general ::= op$;
+general ::= {op}+$;
 add ::= mul {['+''-']mul}* ;
 mul ::= prior {['*''/']prior}* ;
 prior ::= '('add')' | func | var | num;

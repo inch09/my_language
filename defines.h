@@ -23,16 +23,17 @@ enum type_of_function{
 };
 //-----------------------------------------------------------------
 enum type_of_operation{
-    ASSIGN = 0,
-    IF = 1,
-    OPBR = 2, //открыв скобочка
-    CLBR = 3, //закр скобочка
-    SEPAR = 4,
-    DECLARATION = 5,
-    ADD = 6,
-    SUB = 7,
-    MUL = 8,
-    DIV = 9
+    CONNECT_NODE = 0,
+    ASSIGN = 1,
+    IF = 2,
+    OPBR = 4, //открыв скобочка
+    CLBR = 5, //закр скобочка
+    SEPAR = 6,
+    DECLARATION = 7,
+    ADD = 8,
+    SUB = 9,
+    MUL = 10,
+    DIV = 11
 };
 //-----------------------------------------------------------------
 struct variable{
