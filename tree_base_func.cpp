@@ -226,8 +226,9 @@ void create_op_node_viz(node_t* node, FILE* viz_file){
     switch ((node->val).oper_type)
     {
     case CONNECT_NODE:
-        strcpy(oper_name, "CONNECT");
-        break;
+        strcpy(oper_name, "C");
+        fprintf(viz_file, "node%p[shape = circle, label = \"%s\", style = \"filled\", fillcolor = \"#e48484\"];\n", (void*) node, oper_name);
+        return;
     case ASSIGN:
         strcpy(oper_name, "=");
         break;  
