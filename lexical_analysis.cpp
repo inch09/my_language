@@ -4,8 +4,14 @@
 
 #include "defines.h"
 #include "dsl.h"
-#include "parser.h"
+//#include "parser.h"
 #include "tree_base_func.h"
+
+//-----------------------------------------------------------
+struct str_context{
+    const char* str;
+    int pos;
+};
 //-----------------------------------------------------
 struct arr_of_tokens{
     node_t** arr;
@@ -37,7 +43,7 @@ bool is_var(str_context* context);
 node_t* get_var(str_context* context);
 //-----------------------------------------------------
 void skip_non_signif_symb(str_context* context);
-bool skip_whitespaces(str_context* context);
+bool skip_whitespaces_and_newlines(str_context* context);
 bool skip_comments(str_context* context);
 //-----------------------------------------------------
 void skip_non_signif_symb(str_context* context);
@@ -49,6 +55,9 @@ size_t get_file_size(const char* file_name);
 //-----------------------------------------------------
 bool is_alpha(char c);
 bool is_digit(char c);
+//-----------------------------------------------------
+bool is_next_word_like_this(str_context* context, const char* word_of_interest);
+int syntax_err(str_context* context);
 //-----------------------------------------------------
 int main(){
     FILE* viz_file = fopen("tree.txt", "w");
@@ -149,7 +158,7 @@ node_t* get_num(str_context* context){
     int value = 0;
     while(context->str[context->pos] >= '0' &&
           context->str[context->pos] <= '9'){
-        value += value * 10 + context->str[context->pos] - '0';
+        value = value * 10 + context->str[context->pos] - '0';
         context->pos++;
     }
     return _NUM(value);
@@ -336,4 +345,47 @@ bool is_digit(char c){
     bool is_digit = false;
     if(c >= '0' && c <= '9') is_digit = true;
     return is_digit;
+}
+//-----------------------------------------------------------
+bool is_next_word_like_this(str_context* context, const char* word_of_interest){
+    assert(context);
+    assert(word_of_interest);
+
+    int start_pos = context->pos;
+    size_t len_of_interest_word = strlen(word_of_interest);
+    bool is_next_word_interest = true;
+    for(size_t i = 0; i < len_of_interest_word; i++){
+        if(context->str[context->pos] != word_of_interest[i]){
+            is_next_word_interest = false;
+            break;
+        }
+        context->pos++;
+    }
+
+    if(!is_next_word_interest){
+        context->pos = start_pos;
+        return false;
+    }
+
+    char our_symb = context->str[context->pos];
+    assert(context->pos > 0);
+    char prev_symb = context->str[context->pos - 1]; // этот иф снизу надо получше переписать. он проверяет, что мы по ошибке не проверили только часть слова. то есть не будет совпадения sin и sinduk
+    if(((our_symb >= '0' && our_symb <= '9') || (our_symb >= 'a' && our_symb <= 'z') || (our_symb >= 'A' && our_symb <= 'Z')) &&
+       ((prev_symb >= '0' && prev_symb <= '9') || (prev_symb >= 'a' && our_symb <= 'z') ||(prev_symb >= 'A' && prev_symb <= 'Z'))){
+        context->pos = start_pos;
+        return false;
+    } 
+
+    printf("true\n");
+    return true;
+}
+//-----------------------------------------------------------
+int syntax_err(str_context* context){
+    printf("<%s>, %d\n", context->str, context->pos);
+    for(int i = 0; i < context->pos; i++){
+        printf(" ");
+    }
+    printf("^\n");
+    assert(strcmp("syntax error in string", "0") == 0);
+    return 0;
 }
