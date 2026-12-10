@@ -1,7 +1,3 @@
-int x = 1;
-int y = 2;
-int hui = 8090;
-if(1 = 2) pow(1)(2);
+
+if(x + 2 +    3) x = 1 + 7*y //6767676//;
 // hgdfjjkfh //
-int; int;
-int hfgkfjhgjk;

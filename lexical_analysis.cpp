@@ -202,6 +202,10 @@ bool is_oper(str_context* context){
     if(is_next_word_like_this(context, ASSIGNMENT_word)) is_oper = true;
     if(is_next_word_like_this(context, SEPARATOR_word)) is_oper = true;
     if(is_next_word_like_this(context, DECLARATION_word)) is_oper = true;
+    if(is_next_word_like_this(context, ADD_word)) is_oper = true;
+    if(is_next_word_like_this(context, SUB_word)) is_oper = true;
+    if(is_next_word_like_this(context, MUL_word)) is_oper = true;
+    if(is_next_word_like_this(context, DIV_word)) is_oper = true;
 
     context->pos = start_pos;
     printf("is oper = %d\n", is_oper);
@@ -218,6 +222,10 @@ node_t* get_oper(str_context* context){
     if(is_next_word_like_this(context, ASSIGNMENT_word)) return _OP(ASSIGN);
     if(is_next_word_like_this(context, SEPARATOR_word)) return _OP(SEPAR);
     if(is_next_word_like_this(context, DECLARATION_word)) return _OP(DECLARATION);
+    if(is_next_word_like_this(context, ADD_word)) return _OP(ADD);
+    if(is_next_word_like_this(context, SUB_word)) return _OP(SUB);
+    if(is_next_word_like_this(context, MUL_word)) return _OP(MUL);
+    if(is_next_word_like_this(context, DIV_word)) return _OP(DIV);
 
     return NULL;
 }

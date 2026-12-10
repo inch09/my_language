@@ -37,7 +37,12 @@ int main(){
     context.str = str;
 
     arr_of_tokens tokens = lexical_analyzis(&context);
-    tree_viz(tokens.arr[0], viz_file);
+    //tree_viz(tokens.arr[0], viz_file);
+
+    arr_tokens_context arr_context = {.tokens = tokens, .ind_in_arr = 0};
+    node_t* root = get_general(&arr_context);
+
+    tree_viz(root, viz_file);
 
     delete_tree(tokens.arr[0]);
     fclose(viz_file);
@@ -401,7 +406,7 @@ node_t* get_general(arr_tokens_context* context){
 //-----------------------------------------------------------
 node_t* get_add(arr_tokens_context* context){
     assert(context);
-    if(context->tokens.arr[context->ind_in_arr]->type != OP) return syntax_error("error call get_add()");
+    //if(context->tokens.arr[context->ind_in_arr]->type != OP) return syntax_error("error call get_add()");
 
     node_t* general_add_node = get_mul(context);
     while(context->tokens.arr[context->ind_in_arr]->val.oper_type == ADD ||
@@ -422,7 +427,7 @@ node_t* get_add(arr_tokens_context* context){
 //-----------------------------------------------------------
 node_t* get_mul(arr_tokens_context* context){
     assert(context);
-    if(context->tokens.arr[context->ind_in_arr]->type != OP) return syntax_error("error call get_mul()");
+    //if(context->tokens.arr[context->ind_in_arr]->type != OP) return syntax_error("error call get_mul()");
 
     node_t* general_mul_node = get_prior(context);
     while(context->tokens.arr[context->ind_in_arr]->val.oper_type == MUL ||
@@ -451,9 +456,10 @@ node_t* get_prior(arr_tokens_context* context){
         context->ind_in_arr++;
         return add_node;
     }
-    if(context->tokens.arr[context->ind_in_arr]->type == FUNC) return get_func(context);
-    if(context->tokens.arr[context->ind_in_arr]->type == VAR) return get_var(context);
     if(context->tokens.arr[context->ind_in_arr]->type == NUM) return get_num(context);
+    if(context->tokens.arr[context->ind_in_arr]->type == VAR) return get_var(context);
+    if(context->tokens.arr[context->ind_in_arr]->type == FUNC) return get_func(context);
+
 
     return syntax_error("unknown type of prior");
 }
@@ -464,6 +470,8 @@ node_t* get_num(arr_tokens_context* context){
     if(context->tokens.arr[context->ind_in_arr]->type != NUM) return syntax_error("error call get_num()");
 
     node_t* num_node = _NUM(context->tokens.arr[context->ind_in_arr]->val.num);
+    context->ind_in_arr++;
+
     return num_node;
 }
 //-----------------------------------------------------------
@@ -473,6 +481,8 @@ node_t* get_var(arr_tokens_context* context){
     if(context->tokens.arr[context->ind_in_arr]->type != VAR) return syntax_error("error call get_var()");
 
     node_t* var_node = _VAR(context->tokens.arr[context->ind_in_arr]->val.var_name);
+    context->ind_in_arr++;
+
     return var_node;
 }
 //-----------------------------------------------------------
@@ -484,13 +494,15 @@ node_t* get_func(arr_tokens_context* context){
 
     //сделать это
     node_t* var_node = _VAR(context->tokens.arr[context->ind_in_arr]->val.var_name);
+    context->ind_in_arr++;
+
     return var_node;
 }
 //-----------------------------------------------------------
 node_t* get_op(arr_tokens_context* context){
     assert(context);
 
-    if(context->tokens.arr[context->ind_in_arr]->type != OP) return syntax_error("error call get_op()");
+    //if(context->tokens.arr[context->ind_in_arr]->type != OP) return syntax_error("error call get_op()");
 
     if(context->tokens.arr[context->ind_in_arr]->val.oper_type == IF) return get_if(context);
     if(context->tokens.arr[context->ind_in_arr]->type == VAR) return get_assign(context);
@@ -502,7 +514,9 @@ node_t* get_op(arr_tokens_context* context){
 node_t* get_if(arr_tokens_context* context){
     assert(context);
 
-    node_t* if_node = context->tokens.arr[context->ind_in_arr];
+    if(context->tokens.arr[context->ind_in_arr]->val.oper_type != IF) return syntax_error("error call get_if()");
+
+    node_t* if_node = _OP(IF);
     context->ind_in_arr++;
     
     if(context->tokens.arr[context->ind_in_arr]->val.oper_type != OPBR) return syntax_error("forget open bracket in condition if");
@@ -519,14 +533,16 @@ node_t* get_if(arr_tokens_context* context){
 node_t* get_assign(arr_tokens_context* context){
     assert(context);
 
-    node_t* var_node = context->tokens.arr[context->ind_in_arr];
-    context->ind_in_arr++;
+    if(context->tokens.arr[context->ind_in_arr]->type != VAR) return syntax_error("error call get_assign()");
+    node_t* var_node = get_var(context);
     
     if(context->tokens.arr[context->ind_in_arr]->val.oper_type != ASSIGN) return syntax_error("forget symb of assignment");
-    node_t* assign_node = context->tokens.arr[context->ind_in_arr];
+    node_t* assign_node = _OP(ASSIGN);
     context->ind_in_arr++;
+    printf("<%s>, <%d>\n", var_node->val.var_name, assign_node->val.oper_type);
 
-    node_t* arg_of_assign = get_add(context);    
+    node_t* arg_of_assign = get_add(context);
+    //printf("arg = %d\n", arg_of_assign->val.num);    
     link_nodes(assign_node, var_node, arg_of_assign);
 
     if(context->tokens.arr[context->ind_in_arr]->type != OP ||
