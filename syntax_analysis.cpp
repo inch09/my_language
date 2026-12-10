@@ -22,6 +22,7 @@ node_t* get_func(arr_tokens_context* context);
 node_t* get_op(arr_tokens_context* context);
 node_t* get_if(arr_tokens_context* context);
 node_t* get_assign(arr_tokens_context* context);
+node_t* get_declaration(arr_tokens_context* context);
 node_t* syntax_error(const char* err_description);
 
 
@@ -178,8 +179,11 @@ node_t* get_op(arr_tokens_context* context){
 
     //if(context->tokens.arr[context->ind_in_arr]->type != OP) return syntax_error("error call get_op()");
 
-    if(context->tokens.arr[context->ind_in_arr]->val.oper_type == IF) return get_if(context);
     if(context->tokens.arr[context->ind_in_arr]->type == VAR) return get_assign(context);
+
+    if(context->tokens.arr[context->ind_in_arr]->type != OP) return syntax_error("it is no operation");
+    if(context->tokens.arr[context->ind_in_arr]->val.oper_type == IF) return get_if(context);
+    if(context->tokens.arr[context->ind_in_arr]->val.oper_type == DECLARATION) return get_declaration(context);
 
     syntax_error("unknown type of oper");
     return NULL;
@@ -224,6 +228,38 @@ node_t* get_assign(arr_tokens_context* context){
     context->ind_in_arr++;
     return assign_node;
 }
+//-----------------------------------------------------------
+node_t* get_declaration(arr_tokens_context* context){
+    assert(context);
+
+    if(context->tokens.arr[context->ind_in_arr]->val.oper_type != DECLARATION) return syntax_error("error call get_declaration()");
+    node_t* declaration_node = _OP(DECLARATION);
+    context->ind_in_arr++;
+
+    if(context->tokens.arr[context->ind_in_arr]->type != VAR) return syntax_error("declaration without var");
+    node_t* var_node =  get_var(context);
+
+    if(context->tokens.arr[context->ind_in_arr]->type != OP ||
+       context->tokens.arr[context->ind_in_arr]->val.oper_type != ASSIGN) return syntax_error("declaration without initialization is prohibited");
+    node_t* assign_node = _OP(ASSIGN);
+    context->ind_in_arr++;
+
+    node_t* value_of_declaration = get_add(context);
+    link_nodes(assign_node, var_node, value_of_declaration);
+
+    set_node_left(declaration_node, assign_node);
+    set_node_parent(assign_node, declaration_node);
+
+
+
+    if(context->tokens.arr[context->ind_in_arr]->type != OP ||
+       context->tokens.arr[context->ind_in_arr]->val.oper_type != SEPAR) return syntax_error("forget separation symbol in declaration");
+    context->ind_in_arr++;
+    
+    return declaration_node;
+}
+//-----------------------------------------------------------
+
 //-----------------------------------------------------------
 node_t* syntax_error(const char* err_description){
     assert(err_description);
