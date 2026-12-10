@@ -18,7 +18,7 @@
 #define _ARCTG()  create_node(FUNC, arctg_union, NULL, NULL, NULL)
 #define _ARCCTG() create_node(FUNC, arcctg_union, NULL, NULL, NULL)
 //-----------------------------------------------------------------
-#define _VAR(variable) create_var_node(VAR, variable, NULL, NULL, NULL)
+#define _VAR(var_name) create_var_node(VAR, var_name, NULL, NULL, NULL)
 #define _VARX()        create_node(VAR, var_x, NULL, NULL, NULL)
 #define _VARY()        create_node(VAR, var_y, NULL, NULL, NULL)
 //-----------------------------------------------------------------

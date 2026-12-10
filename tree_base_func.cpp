@@ -20,7 +20,7 @@ node_t* create_node(type_of_node type, node_value val, node_t* left, node_t* rig
             (new_node->val).oper_type = val.oper_type;
             break;
         case VAR:
-            (new_node->val).var = val.var;
+            (new_node->val).var_name = val.var_name;
             break;
         case NUM:
             (new_node->val).num = val.num;
@@ -43,10 +43,10 @@ node_t* create_num_node(type_of_node type, double num, node_t* left, node_t* rig
     return new_node;
 }
 //-----------------------------------------------------------------
-node_t* create_var_node(type_of_node type, int var, node_t* left, node_t* right, node_t* parent){
+node_t* create_var_node(type_of_node type, char* var, node_t* left, node_t* right, node_t* parent){
     assert(type == VAR);
 
-    node_value union_var = {.var = var};
+    node_value union_var = {.var_name = var};
     node_t* new_node = create_node(VAR, union_var, left, right, parent);
     return new_node;
 }
@@ -150,7 +150,7 @@ void create_node_viz(node_t* node, FILE* viz_file, variable_arr* arr){
             create_op_node_viz(node, viz_file);
             break;
         case VAR:
-            create_var_node_viz(node, viz_file, arr);
+            create_var_node_viz(node, viz_file/*, arr*/);
             break;
         case NUM:
             create_num_node_viz(node, viz_file);
@@ -263,23 +263,23 @@ void create_op_node_viz(node_t* node, FILE* viz_file){
     // изменить цвет
 }
 //----------------------------------------------------------------------------
-void create_var_node_viz(node_t* node, FILE* viz_file, variable_arr* arr){
+void create_var_node_viz(node_t* node, FILE* viz_file/*, variable_arr* arr*/){
     assert(node);
     assert(viz_file);
     assert(node->type == VAR);
 
-    const size_t max_size_of_var_name = 10;
-    char var_name[max_size_of_var_name] = "";
+    // const size_t max_size_of_var_name = 10;
+    // char var_name[max_size_of_var_name] = "";
 
-    for(size_t i = 0; i < arr->num_of_vars; i++){
-        if(i == (size_t)(node->val).var){
-            printf("%zu, <%s>\n", i, arr->arr[i].name);
-            strcpy(var_name, (arr->arr[i]).name);
-            break;
-        }
-    }
+    // for(size_t i = 0; i < arr->num_of_vars; i++){
+    //     if(i == (size_t)(node->val).var){
+    //         printf("%zu, <%s>\n", i, arr->arr[i].name);
+    //         strcpy(var_name, (arr->arr[i]).name);
+    //         break;
+    //     }
+    // }
 
-    fprintf(viz_file, "node%p[shape = square, label = \"%s\", style = \"filled\", fillcolor = \"#fff0b6\"];\n", (void*) node, var_name);
+    fprintf(viz_file, "node%p[shape = square, label = \"%s\", style = \"filled\", fillcolor = \"#fff0b6\"];\n", (void*) node, node->val.var_name);
 }
 //----------------------------------------------------------------------------
 void create_num_node_viz(node_t* node, FILE* viz_file){
@@ -333,7 +333,7 @@ node_t* node_copy(node_t* node){
             (copy_node->val).oper_type = (node->val).oper_type;
             break;
         case VAR:
-            (copy_node->val).var = (node->val).var;
+            (copy_node->val).var_name = (node->val).var_name;
             break;
         case NUM:
             (copy_node->val).num = (node->val).num;
@@ -362,7 +362,7 @@ node_t* node_copy_without_new_node(node_t* node_copy_to, node_t* node_copy_from)
             (node_copy_to->val).oper_type = (node_copy_from->val).oper_type;
             break;
         case VAR:
-            (node_copy_to->val).var = (node_copy_from->val).var;
+            (node_copy_to->val).var_name = (node_copy_from->val).var_name;
             break;
         case NUM:
             (node_copy_to->val).num = (node_copy_from->val).num;

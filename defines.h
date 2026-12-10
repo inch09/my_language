@@ -54,7 +54,7 @@ union node_value{
     double num;
     type_of_function func_type;
     type_of_operation oper_type;
-    int var;
+    char* var_name;
 };
 //-----------------------------------------------------------------
 struct node_t{
@@ -80,7 +80,7 @@ const node_value arccos_union = {.func_type = ARCCOS};
 const node_value arctg_union =  {.func_type = ARCTG}; 
 const node_value arcctg_union = {.func_type = ARCCTG}; 
 //-----------------------------------------------------------------
-const node_value var_x = {.var = X};
-const node_value var_y = {.var = Y};
+// const node_value var_x = {.var = X};
+// const node_value var_y = {.var = Y};
 
 #endif

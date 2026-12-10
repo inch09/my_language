@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include <assert.h>
+#include <sys/stat.h>
+
 #include "defines.h"
 #include "dsl.h"
 #include "parser.h"
@@ -31,22 +33,29 @@ bool is_func(str_context* context);
 node_t* get_func(str_context* context);
 bool is_oper(str_context* context);
 node_t* get_oper(str_context* context);
-bool is_var(str_context* context, variable_arr* arr_of_var);
-node_t* get_var(str_context* context, variable_arr* arr_of_var);
+bool is_var(str_context* context);
+node_t* get_var(str_context* context);
 //-----------------------------------------------------
 void skip_non_signif_symb(str_context* context);
 bool skip_whitespaces(str_context* context);
 bool skip_comments(str_context* context);
 //-----------------------------------------------------
 void skip_non_signif_symb(str_context* context);
-bool skip_whitespaces(str_context* context);
+bool skip_whitespaces_and_newlines(str_context* context);
 bool skip_comments(str_context* context);
+//-----------------------------------------------------
+char* create_str_buffer(const char* file_name);
+size_t get_file_size(const char* file_name);
+//-----------------------------------------------------
+bool is_alpha(char c);
+bool is_digit(char c);
 //-----------------------------------------------------
 int main(){
     FILE* viz_file = fopen("tree.txt", "w");
     assert(viz_file); 
 
-    char str[1000] = "int;1+(pow(1)(sin(3+1))-1)/2;";
+    //char str[1000] = "int;1+(pow(1)(sin(3+1))-1)/2;";
+    char* str = create_str_buffer("my_lang_prog.txt");
 
     variable_arr arr_of_var = {};
     variable x = {.name = "x", .value = 0};
@@ -78,11 +87,13 @@ arr_of_tokens lexical_analyzis(str_context* context, variable_arr* arr_of_var){
     assert(arr_ptr);
     tokens.arr = arr_ptr;
 
-    size_t count_of_tokens = 0;
+    tokens.count_tokens = 0;
 
     while(context->str[context->pos] != '\0'){
         node_t* node = NULL; 
         skip_non_signif_symb(context);
+        if(context->str[context->pos] == '\0') break;
+
         if(is_num(context)){
             printf("10\n");
             node = get_num(context);
@@ -95,9 +106,9 @@ arr_of_tokens lexical_analyzis(str_context* context, variable_arr* arr_of_var){
             printf("12\n");
             node = get_oper(context);
         }
-        else if(is_var(context, arr_of_var)){
+        else if(is_var(context)){
             printf("13\n");
-            node = get_var(context, arr_of_var);
+            node = get_var(context);
         }
         else{
             syntax_err(context);
@@ -105,20 +116,20 @@ arr_of_tokens lexical_analyzis(str_context* context, variable_arr* arr_of_var){
         }
         assert(node);
 
-        if(count_of_tokens == size_of_tokens_arr){
+        if(tokens.count_tokens == size_of_tokens_arr){
             node_t** new_arr_ptr = (node_t**) realloc(tokens.arr, size_of_tokens_arr * scale_coeff * sizeof(node_t*));
             assert(new_arr_ptr);
             tokens.arr = new_arr_ptr;
             size_of_tokens_arr *= scale_coeff;
         }
 
-        tokens.arr[count_of_tokens] = node;
+        tokens.arr[tokens.count_tokens] = node;
         assert(tokens.arr[0]);
-        count_of_tokens++;
+        tokens.count_tokens++;
     }
 
     // for debug
-    for(size_t i = 0; i < count_of_tokens - 1; i++){
+    for(size_t i = 0; i < tokens.count_tokens - 1; i++){
         printf("i = %d\n", i);
         assert(tokens.arr[i]);
         link_nodes(tokens.arr[i], NULL, tokens.arr[i+1]);
@@ -144,6 +155,7 @@ node_t* get_num(str_context* context){
     return _NUM(value);
 }
 //-----------------------------------------------------
+// нужно эти две функции переписать и проверять на слово в конце которого скоббочка стоит!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 bool is_func(str_context* context){
     assert(context);
     int start_pos = context->pos;
@@ -202,28 +214,46 @@ node_t* get_oper(str_context* context){
     return NULL;
 }
 //-----------------------------------------------------
-bool is_var(str_context* context, variable_arr* arr_of_var){
+bool is_var(str_context* context){
     assert(context);
     int start_pos = context->pos;
-    for(size_t i = 0; i < arr_of_var->num_of_vars; i++){
-        if(is_next_word_like_this(context, (arr_of_var->arr)[i].name)){
-            context->pos = start_pos;
-            return true;
-        }
+    if(!is_alpha(context->str[start_pos])) return false;
+    while(context->str[context->pos] != '\0'){
+        if(!is_alpha(context->str[context->pos]) && !is_digit(context->str[context->pos])) break;
+        context->pos++;
     }
+
+    if(is_next_word_like_this(context, open_bracket)){
+        context->pos = start_pos;
+        return false;
+    }
+
+    context->pos = start_pos;
     //нужно добавить оператор инициализатор переменной
-    return false;
+    return true;
 }
 
 //-----------------------------------------------------
-node_t* get_var(str_context* context, variable_arr* arr_of_var){
+node_t* get_var(str_context* context){
     assert(context);
-    for(size_t i = 0; i < arr_of_var->num_of_vars; i++){
-        if(is_next_word_like_this(context, (arr_of_var->arr)[i].name)){
-            return _VAR(i);
-        }
+
+    int copy_pos = context->pos;
+    int size_var_name = 0;
+    while(context->str[copy_pos] != '\0'){
+        if(!is_alpha(context->str[copy_pos]) && !is_digit(context->str[copy_pos])) break;
+        copy_pos++;
+        size_var_name++;
     }
-    return NULL;
+
+    char* var_name = (char*) calloc(size_var_name + 1, sizeof(char));
+    assert(var_name);
+
+    for(size_t i = 0; i < size_var_name; i++){
+        var_name[i] = context->str[context->pos];
+        context->pos++;
+    }
+
+    return _VAR(var_name);
 }
 
 //-----------------------------------------------------
@@ -231,22 +261,22 @@ void skip_non_signif_symb(str_context* context){
     assert(context);
 
     while(true){
-        bool spaces = skip_whitespaces(context);
+        bool spaces_and_newlines = skip_whitespaces_and_newlines(context);
         bool comments = skip_comments(context);
-        if(!spaces && !comments) break;
+        if(!spaces_and_newlines && !comments) break;
     }
 
 }
 //-----------------------------------------------------
-bool skip_whitespaces(str_context* context){
+bool skip_whitespaces_and_newlines(str_context* context){
     assert(context);
 
-    bool is_there_space = false;
-    while(context->str[context->pos] == ' '){
+    bool is_there_space_or_newline = false;
+    while(context->str[context->pos] == ' ' || context->str[context->pos] == '\n'){
         context->pos++;
-        is_there_space = true;
+        is_there_space_or_newline = true;
     }
-    return is_there_space;
+    return is_there_space_or_newline;
 }
 //-----------------------------------------------------
 bool skip_comments(str_context* context){
@@ -267,4 +297,43 @@ bool skip_comments(str_context* context){
         }
     }
     return is_there_comment;
+}
+//----------------------------------------------------------------------------
+char* create_str_buffer(const char* file_name){
+    assert(file_name);
+
+    FILE* file_ptr = fopen(file_name, "r");
+    assert(file_ptr);
+
+    size_t full_file_size = get_file_size(file_name);
+    char* str_buf = (char*) calloc(full_file_size + 1, sizeof(char));
+    assert(str_buf);
+
+    size_t real_file_size = fread(str_buf, sizeof(char), full_file_size, file_ptr);
+    str_buf = (char*) realloc(str_buf, real_file_size * sizeof(char));
+    assert(str_buf);
+
+    fclose(file_ptr);
+
+    return str_buf;
+}
+//----------------------------------------------------------------------------
+size_t get_file_size(const char* file_name){
+    assert(file_name);
+
+    struct stat file_info = {};
+    stat(file_name, &file_info);
+    return file_info.st_size;
+}
+//----------------------------------------------------------------------------
+bool is_alpha(char c){
+    bool is_alpha = false;
+    if((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) is_alpha = true;
+    return is_alpha;
+}
+//----------------------------------------------------------------------------
+bool is_digit(char c){
+    bool is_digit = false;
+    if(c >= '0' && c <= '9') is_digit = true;
+    return is_digit;
 }
