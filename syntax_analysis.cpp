@@ -361,6 +361,104 @@ node_t* get_general(arr_tokens_context* context){
 //     syntax_err();
 //     return NULL;
 // }
+
+
+
+
+// добавить везде в конце проверку на разделяющий символ!!!!!!!
+
+
+
+
+
+
+//-----------------------------------------------------------
+node_t* get_add(arr_tokens_context* context){
+    assert(context);
+    if(context->tokens.arr[context->ind_in_arr]->type != OP) return syntax_error("error call get_add()");
+
+    node_t* general_add_node = get_mul(context);
+    while(context->tokens.arr[context->ind_in_arr]->val.oper_type == ADD ||
+          context->tokens.arr[context->ind_in_arr]->val.oper_type == SUB){
+
+        node_t* op_node = NULL;
+        if(context->tokens.arr[context->ind_in_arr]->val.oper_type == ADD) op_node = _OP(ADD);
+        else op_node = _OP(SUB);
+        context->ind_in_arr++;
+
+        node_t* second_addend = get_mul(context);
+        link_nodes(op_node, general_add_node, second_addend);
+        general_add_node = op_node;
+    }
+
+    return general_add_node;
+}
+//-----------------------------------------------------------
+node_t* get_mul(arr_tokens_context* context){
+    assert(context);
+    if(context->tokens.arr[context->ind_in_arr]->type != OP) return syntax_error("error call get_mul()");
+
+    node_t* general_mul_node = get_prior(context);
+    while(context->tokens.arr[context->ind_in_arr]->val.oper_type == MUL ||
+          context->tokens.arr[context->ind_in_arr]->val.oper_type == DIV){
+
+        node_t* op_node = NULL;
+        if(context->tokens.arr[context->ind_in_arr]->val.oper_type == MUL) op_node = _OP(MUL);
+        else op_node = _OP(DIV);
+        context->ind_in_arr++;
+
+        node_t* second_factor = get_mul(context);
+        link_nodes(op_node, general_mul_node, second_factor);
+        general_mul_node = op_node;
+    }
+
+    return general_mul_node;
+}
+//-----------------------------------------------------------
+node_t* get_prior(arr_tokens_context* context){
+    assert(context);
+
+    if(context->tokens.arr[context->ind_in_arr]->val.oper_type == OPBR){
+        context->ind_in_arr++;
+        node_t* add_node = get_add(context);
+        if(context->tokens.arr[context->ind_in_arr]->val.oper_type != CLBR) return syntax_error("forget close bracket in prior add_node");
+        context->ind_in_arr++;
+        return add_node;
+    }
+    if(context->tokens.arr[context->ind_in_arr]->val.oper_type == FUNC) return get_func(context);
+    if(context->tokens.arr[context->ind_in_arr]->val.oper_type == VAR) return get_var(context);
+    if(context->tokens.arr[context->ind_in_arr]->val.oper_type == NUM) return get_num(context);
+
+    return syntax_error("unknown type of prior");
+}
+//-----------------------------------------------------------
+node_t* get_num(arr_tokens_context* context){
+    assert(context);
+
+    if(context->tokens.arr[context->ind_in_arr]->type != NUM) return syntax_error("error call get_num()");
+
+    node_t* num_node = _NUM(context->tokens.arr[context->ind_in_arr]->val.num);
+    return num_node;
+}
+//-----------------------------------------------------------
+node_t* get_var(arr_tokens_context* context){
+    assert(context);
+
+    if(context->tokens.arr[context->ind_in_arr]->type != NUM) return syntax_error("error call get_num()");
+
+    node_t* num_node = _NUM(context->tokens.arr[context->ind_in_arr]->val.num);
+    return num_node;
+}
+//-----------------------------------------------------------
+// сделать функция е через массив разных функций;
+node_t* get_func(arr_tokens_context* context){
+    assert(context);
+
+    if(context->tokens.arr[context->ind_in_arr]->type != NUM) return syntax_error("error call get_num()");
+
+    node_t* num_node = _NUM(context->tokens.arr[context->ind_in_arr]->val.num);
+    return num_node;
+}
 //-----------------------------------------------------------
 node_t* get_op(arr_tokens_context* context){
     assert(context);

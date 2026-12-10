@@ -10,20 +10,16 @@ enum type_of_node{
 };
 //-----------------------------------------------------------------
 enum type_of_function{
-    ADD = 0,
-    SUB = 1,
-    MUL = 2,
-    DIV = 3,
-    POW = 4,
-    LOG = 5,
-    SIN = 6,
-    COS = 7,
-    TG = 8,
-    CTG = 9,
-    ARCSIN = 10,
-    ARCCOS = 11,
-    ARCTG = 12,
-    ARCCTG = 13
+    POW = 0,
+    LOG = 1,
+    SIN = 2,
+    COS = 3,
+    TG = 4,
+    CTG = 5,
+    ARCSIN = 6,
+    ARCCOS = 7,
+    ARCTG = 8,
+    ARCCTG = 9
 };
 //-----------------------------------------------------------------
 enum type_of_operation{
@@ -32,7 +28,11 @@ enum type_of_operation{
     OPBR = 2, //открыв скобочка
     CLBR = 3, //закр скобочка
     SEPAR = 4,
-    DECLARATION = 5
+    DECLARATION = 5,
+    ADD = 6,
+    SUB = 7,
+    MUL = 8,
+    DIV = 9
 };
 //-----------------------------------------------------------------
 struct variable{

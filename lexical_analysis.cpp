@@ -27,20 +27,24 @@ const char* IF_word = "if"; // подумать может что-то из ду
 const char* ASSIGNMENT_word = "="; //
 const char* SEPARATOR_word = ";"; //будет ХОЙ
 const char* DECLARATION_word = "int"; //что-нибудь тоже из сектора
+const char* ADD_word = "+";
+const char* SUB_word = "-";
+const char* MUL_word = "*";
+const char* DIV_word = "/";
 //-----------------------------------------------------
-const char* arr_func[] = {"+", "-", "*", "/", "pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
-const char* arr_unary_func[] = {"sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
-const char* arr_binary_func[] = {"+", "-", "*", "/", "pow", "log"};
+const char* arr_func[] = {"pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
+// const char* arr_unary_func[] = {"sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
+// const char* arr_binary_func[] = {"+", "-", "*", "/", "pow", "log"};
 //-----------------------------------------------------
 arr_of_tokens lexical_analyzis(str_context* context, variable_arr* arr_of_var);
 bool is_num(str_context* context);
-node_t* get_num(str_context* context);
+node_t* get_number(str_context* context);
 bool is_func(str_context* context);
-node_t* get_func(str_context* context);
+node_t* get_function(str_context* context);
 bool is_oper(str_context* context);
 node_t* get_oper(str_context* context);
 bool is_var(str_context* context);
-node_t* get_var(str_context* context);
+node_t* get_variable(str_context* context);
 //-----------------------------------------------------
 void skip_non_signif_symb(str_context* context);
 bool skip_whitespaces_and_newlines(str_context* context);
@@ -105,11 +109,11 @@ arr_of_tokens lexical_analyzis(str_context* context, variable_arr* arr_of_var){
 
         if(is_num(context)){
             printf("10\n");
-            node = get_num(context);
+            node = get_number(context);
         } 
         else if(is_func(context)){
             printf("11\n");
-            node = get_func(context);
+            node = get_function(context);
         }
         else if(is_oper(context)){
             printf("12\n");
@@ -117,7 +121,7 @@ arr_of_tokens lexical_analyzis(str_context* context, variable_arr* arr_of_var){
         }
         else if(is_var(context)){
             printf("13\n");
-            node = get_var(context);
+            node = get_variable(context);
         }
         else{
             syntax_err(context);
@@ -153,7 +157,7 @@ bool is_num(str_context* context){
     return (our_symb >= '0' && our_symb <= '9');
 }
 //-----------------------------------------------------
-node_t* get_num(str_context* context){
+node_t* get_number(str_context* context){
     assert(context);
     int value = 0;
     while(context->str[context->pos] >= '0' &&
@@ -179,7 +183,7 @@ bool is_func(str_context* context){
 }
 
 //-----------------------------------------------------
-node_t* get_func(str_context* context){
+node_t* get_function(str_context* context){
     assert(context);
     size_t count_of_func = sizeof(arr_func) / sizeof(arr_func[0]);
     for(size_t i = 0; i < count_of_func; i++){
@@ -243,7 +247,7 @@ bool is_var(str_context* context){
 }
 
 //-----------------------------------------------------
-node_t* get_var(str_context* context){
+node_t* get_variable(str_context* context){
     assert(context);
 
     int copy_pos = context->pos;

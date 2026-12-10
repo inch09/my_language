@@ -178,18 +178,6 @@ void create_func_node_viz(node_t* node, FILE* viz_file){
 
     switch ((node->val).func_type)
     {
-    case ADD:
-        strcpy(func_name, "+");
-        break;  
-    case SUB:
-        strcpy(func_name, "-");
-        break;
-    case MUL:
-        strcpy(func_name, "*");
-        break;
-    case DIV:
-        strcpy(func_name, "/");
-        break;
     case POW:   
         strcpy(func_name, "^");
         break;
@@ -254,6 +242,18 @@ void create_op_node_viz(node_t* node, FILE* viz_file){
         break;
     case DECLARATION:
         strcpy(oper_name, "int");
+        break;
+    case ADD:
+        strcpy(oper_name, "+");
+        break;  
+    case SUB:
+        strcpy(oper_name, "-");
+        break;
+    case MUL:
+        strcpy(oper_name, "*");
+        break;
+    case DIV:
+        strcpy(oper_name, "/");
         break;
     default:
         printf("Invalid type of operatiom\n");
