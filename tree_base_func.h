@@ -20,8 +20,8 @@ bool is_node_have_left(node_t* node);
 bool is_node_have_right(node_t* node);
 bool is_node_have_parent(node_t* node);
 //-----------------------------------------------------------------
-void tree_viz(node_t* root, FILE* viz_file, variable_arr* arr);
-void create_node_viz(node_t* node, FILE* viz_file, variable_arr* arr);
+void tree_viz(node_t* root, FILE* viz_file);
+void create_node_viz(node_t* node, FILE* viz_file);
 void create_edge_viz(node_t* node, FILE* viz_file);
 void create_func_node_viz(node_t* node, FILE* viz_file);
 void create_op_node_viz(node_t* node, FILE* viz_file);

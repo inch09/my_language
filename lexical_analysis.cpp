@@ -36,7 +36,7 @@ const char* arr_func[] = {"pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "ar
 // const char* arr_unary_func[] = {"sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
 // const char* arr_binary_func[] = {"+", "-", "*", "/", "pow", "log"};
 //-----------------------------------------------------
-arr_of_tokens lexical_analyzis(str_context* context, variable_arr* arr_of_var);
+arr_of_tokens lexical_analyzis(str_context* context);
 bool is_num(str_context* context);
 node_t* get_number(str_context* context);
 bool is_func(str_context* context);
@@ -63,33 +63,28 @@ bool is_digit(char c);
 bool is_next_word_like_this(str_context* context, const char* word_of_interest);
 int syntax_err(str_context* context);
 //-----------------------------------------------------
-int main(){
-    FILE* viz_file = fopen("tree.txt", "w");
-    assert(viz_file); 
+// int main(){
+//     FILE* viz_file = fopen("tree.txt", "w");
+//     assert(viz_file); 
 
-    //char str[1000] = "int;1+(pow(1)(sin(3+1))-1)/2;";
-    char* str = create_str_buffer("my_lang_prog.txt");
+//     //char str[1000] = "int;1+(pow(1)(sin(3+1))-1)/2;";
+//     char* str = create_str_buffer("my_lang_prog.txt");
 
-    variable_arr arr_of_var = {};
-    variable x = {.name = "x", .value = 0};
-    variable arr[1] = {x}; 
-    arr_of_var.arr = arr; 
-    arr_of_var.num_of_vars = 1;
-    str_context context = {};
-    context.str = str;
 
-    arr_of_tokens tokens = lexical_analyzis(&context, &arr_of_var);
-    tree_viz(tokens.arr[0], viz_file, &arr_of_var);
+//     str_context context = {};
+//     context.str = str;
 
-    delete_tree(tokens.arr[0]);
-    fclose(viz_file);
+//     arr_of_tokens tokens = lexical_analyzis(&context, &arr_of_var);
+//     tree_viz(tokens.arr[0], viz_file, &arr_of_var);
 
-    return 0;
-}
+//     delete_tree(tokens.arr[0]);
+//     fclose(viz_file);
+
+//     return 0;
+// }
 //-----------------------------------------------------
-arr_of_tokens lexical_analyzis(str_context* context, variable_arr* arr_of_var){
+arr_of_tokens lexical_analyzis(str_context* context){
     assert(context);
-    assert(arr_of_var);
 
     const size_t start_len_tokens_arr = 10;
     const size_t scale_coeff = 2;
@@ -261,7 +256,7 @@ node_t* get_variable(str_context* context){
     char* var_name = (char*) calloc(size_var_name + 1, sizeof(char));
     assert(var_name);
 
-    for(size_t i = 0; i < size_var_name; i++){
+    for(int i = 0; i < size_var_name; i++){
         var_name[i] = context->str[context->pos];
         context->pos++;
     }

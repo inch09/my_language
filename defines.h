@@ -65,10 +65,6 @@ struct node_t{
     node_t* parent;
 };
 //-----------------------------------------------------------------
-const node_value add_union =    {.func_type = ADD};
-const node_value sub_union =    {.func_type = SUB}; 
-const node_value mul_union =    {.func_type = MUL}; 
-const node_value div_union =    {.func_type = DIV}; 
 const node_value pow_union =    {.func_type = POW}; 
 const node_value log_union =    {.func_type = LOG}; 
 const node_value sin_union =    {.func_type = SIN}; 

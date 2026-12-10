@@ -13,10 +13,36 @@ struct arr_tokens_context{
 //const char* arr_unary_func[] = {"sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
 //const char* arr_binary_func[] = {"+", "-", "*", "/", "pow", "log"};
 node_t* get_general(arr_tokens_context* context);
+node_t* get_add(arr_tokens_context* context);
+node_t* get_mul(arr_tokens_context* context);
+node_t* get_prior(arr_tokens_context* context);
+node_t* get_num(arr_tokens_context* context);
+node_t* get_var(arr_tokens_context* context);
+node_t* get_func(arr_tokens_context* context);
+node_t* get_op(arr_tokens_context* context);
+node_t* get_if(arr_tokens_context* context);
+node_t* get_assign(arr_tokens_context* context);
 node_t* syntax_error(const char* err_description);
 
 
 int main(){
+    FILE* viz_file = fopen("tree.txt", "w");
+    assert(viz_file); 
+
+    //char str[1000] = "int;1+(pow(1)(sin(3+1))-1)/2;";
+    char* str = create_str_buffer("my_lang_prog.txt");
+
+
+    str_context context = {};
+    context.str = str;
+
+    arr_of_tokens tokens = lexical_analyzis(&context);
+    tree_viz(tokens.arr[0], viz_file);
+
+    delete_tree(tokens.arr[0]);
+    fclose(viz_file);
+
+    return 0;
     return 0;
 }
 //-----------------------------------------------------------
@@ -425,9 +451,9 @@ node_t* get_prior(arr_tokens_context* context){
         context->ind_in_arr++;
         return add_node;
     }
-    if(context->tokens.arr[context->ind_in_arr]->val.oper_type == FUNC) return get_func(context);
-    if(context->tokens.arr[context->ind_in_arr]->val.oper_type == VAR) return get_var(context);
-    if(context->tokens.arr[context->ind_in_arr]->val.oper_type == NUM) return get_num(context);
+    if(context->tokens.arr[context->ind_in_arr]->type == FUNC) return get_func(context);
+    if(context->tokens.arr[context->ind_in_arr]->type == VAR) return get_var(context);
+    if(context->tokens.arr[context->ind_in_arr]->type == NUM) return get_num(context);
 
     return syntax_error("unknown type of prior");
 }
@@ -444,20 +470,21 @@ node_t* get_num(arr_tokens_context* context){
 node_t* get_var(arr_tokens_context* context){
     assert(context);
 
-    if(context->tokens.arr[context->ind_in_arr]->type != NUM) return syntax_error("error call get_num()");
+    if(context->tokens.arr[context->ind_in_arr]->type != VAR) return syntax_error("error call get_var()");
 
-    node_t* num_node = _NUM(context->tokens.arr[context->ind_in_arr]->val.num);
-    return num_node;
+    node_t* var_node = _VAR(context->tokens.arr[context->ind_in_arr]->val.var_name);
+    return var_node;
 }
 //-----------------------------------------------------------
 // сделать функция е через массив разных функций;
 node_t* get_func(arr_tokens_context* context){
     assert(context);
 
-    if(context->tokens.arr[context->ind_in_arr]->type != NUM) return syntax_error("error call get_num()");
+    if(context->tokens.arr[context->ind_in_arr]->type != FUNC) return syntax_error("error call get_func()");
 
-    node_t* num_node = _NUM(context->tokens.arr[context->ind_in_arr]->val.num);
-    return num_node;
+    //сделать это
+    node_t* var_node = _VAR(context->tokens.arr[context->ind_in_arr]->val.var_name);
+    return var_node;
 }
 //-----------------------------------------------------------
 node_t* get_op(arr_tokens_context* context){
@@ -466,7 +493,7 @@ node_t* get_op(arr_tokens_context* context){
     if(context->tokens.arr[context->ind_in_arr]->type != OP) return syntax_error("error call get_op()");
 
     if(context->tokens.arr[context->ind_in_arr]->val.oper_type == IF) return get_if(context);
-    if(context->tokens.arr[context->ind_in_arr]->val.oper_type == VAR) return get_assign(context);
+    if(context->tokens.arr[context->ind_in_arr]->type == VAR) return get_assign(context);
 
     syntax_error("unknown type of oper");
     return NULL;
@@ -501,6 +528,9 @@ node_t* get_assign(arr_tokens_context* context){
 
     node_t* arg_of_assign = get_add(context);    
     link_nodes(assign_node, var_node, arg_of_assign);
+
+    if(context->tokens.arr[context->ind_in_arr]->type != OP ||
+       context->tokens.arr[context->ind_in_arr]->val.oper_type != SEPAR) return syntax_error("forget separation symbol in assignment");
     return assign_node;
 }
 //-----------------------------------------------------------

@@ -128,17 +128,17 @@ bool is_node_have_parent(node_t* node){
     return (node->parent != NULL);
 }
 //-----------------------------------------------------------------
-void tree_viz(node_t* root, FILE* viz_file, variable_arr* arr){
+void tree_viz(node_t* root, FILE* viz_file){
     assert(root);
     assert(viz_file);
 
     fprintf(viz_file, "digraph{\n");
-    create_node_viz(root, viz_file, arr);
+    create_node_viz(root, viz_file);
     create_edge_viz(root, viz_file);
     fprintf(viz_file, "}");
 }
 //----------------------------------------------------------------------------
-void create_node_viz(node_t* node, FILE* viz_file, variable_arr* arr){
+void create_node_viz(node_t* node, FILE* viz_file){
     assert(node);
     assert(viz_file);
 
@@ -160,8 +160,8 @@ void create_node_viz(node_t* node, FILE* viz_file, variable_arr* arr){
             break;
     }
 
-    if(is_node_have_left(node))  create_node_viz(node->left,  viz_file, arr); 
-    if(is_node_have_right(node)) create_node_viz(node->right, viz_file, arr);
+    if(is_node_have_left(node))  create_node_viz(node->left,  viz_file); 
+    if(is_node_have_right(node)) create_node_viz(node->right, viz_file);
     
     if(is_node_have_left(node) && is_node_have_right(node)){
         fprintf(viz_file, "{rank = same; node%p; node%p};\n", (void*) node->left, (void*) node->right);
