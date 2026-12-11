@@ -1,11 +1,11 @@
-general ::= {op}+$
+general ::= {op | func}+$
 add ::= mul {['+''-']mul}* 
 mul ::= prior {['*''/']prior}* 
 prior ::= '('add')' | func | var | num
 num ::= ['0'-'9']+
 var ::= ['a'-'z']+
-func ::= ["sin""cos" ... "arcctg"] '('add')'
+func ::= ['a'-'z''A'-'Z']{['a'-'z''A'-'Z''0'-'9']*}'('')';
 op ::= if | assign | declaration;
 assign ::= var '=' add';'
-if ::= "if"'('add')''{' {op}+ '}'
+if ::= "if"'('add')''{' {op | func}+ '}'
 declaration ::= "int" var '=' add 

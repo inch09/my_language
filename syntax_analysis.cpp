@@ -56,22 +56,29 @@ node_t* get_general(arr_tokens_context* context){
     assert(context);
     context->ind_in_arr = 0;
     if(context->tokens.count_tokens <= 0) return syntax_error("zero tokens");
-    if(context->tokens.arr[context->ind_in_arr]->type != OP) return syntax_error("first token is not op");
+    if(context->tokens.arr[context->ind_in_arr]->type != OP &&
+       context->tokens.arr[context->ind_in_arr]->type != FUNC) return syntax_error("first token is not op or func");
 
     node_t* global_connect_node = _OP(CONNECT_NODE);
     node_t* current_connect_node = global_connect_node;
-    node_t* global_op_node = get_op(context);
-    set_node_left(global_connect_node, global_op_node);
-    set_node_parent(global_op_node, global_connect_node);
+
+    node_t* first_node = NULL;
+    if(context->tokens.arr[context->ind_in_arr]->type == FUNC) first_node = get_func(context);
+    else first_node = get_op(context);
+
+    set_node_left(global_connect_node, first_node);
+    set_node_parent(first_node, global_connect_node);
 
     while((size_t) context->ind_in_arr < context->tokens.count_tokens){
         node_t* new_connect_node = _OP(CONNECT_NODE);
         set_node_right(current_connect_node, new_connect_node);
         set_node_parent(new_connect_node, current_connect_node);
 
-        node_t* node = get_op(context);
-        set_node_left(new_connect_node, node);
-        set_node_parent(node, current_connect_node);
+        node_t* new_node = NULL;
+        if(context->tokens.arr[context->ind_in_arr]->type == FUNC) new_node = get_func(context);
+        else new_node = get_op(context);
+        set_node_left(new_connect_node, new_node);
+        set_node_parent(new_node, current_connect_node);
 
         current_connect_node = new_connect_node;
     }
@@ -168,10 +175,22 @@ node_t* get_func(arr_tokens_context* context){
     if(context->tokens.arr[context->ind_in_arr]->type != FUNC) return syntax_error("error call get_func()");
 
     //сделать это
-    node_t* var_node = _VAR(context->tokens.arr[context->ind_in_arr]->val.var_name);
+    node_t* func_node = _FUNC(context->tokens.arr[context->ind_in_arr]->val.func_name);
     context->ind_in_arr++;
 
-    return var_node;
+    if(context->tokens.arr[context->ind_in_arr]->type != OP ||
+       context->tokens.arr[context->ind_in_arr]->val.oper_type != OPBRACKET) return syntax_error("forget open bracket in condition if");
+    context->ind_in_arr++;
+
+    if(context->tokens.arr[context->ind_in_arr]->type != OP ||
+       context->tokens.arr[context->ind_in_arr]->val.oper_type != CLBRACKET) return syntax_error("forget close bracket in condition if");
+    context->ind_in_arr++;
+
+    if(context->tokens.arr[context->ind_in_arr]->type != OP ||
+       context->tokens.arr[context->ind_in_arr]->val.oper_type != SEPAR) return syntax_error("forget separation symbol in func");
+    context->ind_in_arr++;
+
+    return func_node;
 }
 //-----------------------------------------------------------
 node_t* get_op(arr_tokens_context* context){
@@ -209,7 +228,10 @@ node_t* get_if(arr_tokens_context* context){
     if(context->tokens.arr[context->ind_in_arr]->type != OP ||
        context->tokens.arr[context->ind_in_arr]->val.oper_type != OPBRACE) return syntax_error("forget open brace in argument if");
     context->ind_in_arr++;
-    node_t* arg_if = get_op(context);
+
+    node_t* arg_if = NULL;
+    if(context->tokens.arr[context->ind_in_arr]->type == FUNC) arg_if = get_func(context);
+    else arg_if = get_op(context);
 
     node_t* general_connect_node = _OP(CONNECT_NODE);
     node_t* current_connect_node = general_connect_node;
@@ -223,9 +245,12 @@ node_t* get_if(arr_tokens_context* context){
         set_node_right(current_connect_node, new_connect_node);
         set_node_parent(new_connect_node, current_connect_node);
 
-        node_t* node = get_op(context);
-        set_node_left(new_connect_node, node);
-        set_node_parent(node, new_connect_node);
+        node_t* new_node = NULL;
+        if(context->tokens.arr[context->ind_in_arr]->type == FUNC) new_node = get_func(context);
+        else new_node = get_op(context);
+
+        set_node_left(new_connect_node, new_node);
+        set_node_parent(new_node, new_connect_node);
 
         current_connect_node = new_connect_node;   
     }

@@ -105,19 +105,15 @@ arr_of_tokens lexical_analyzis(str_context* context){
         if(context->str[context->pos] == '\0') break;
 
         if(is_num(context)){
-            printf("10\n");
             node = get_number(context);
         } 
-        else if(is_func(context)){
-            printf("11\n");
-            node = get_function(context);
-        }
         else if(is_oper(context)){
-            printf("12\n");
             node = get_oper(context);
         }
+        else if(is_func(context)){
+            node = get_function(context);
+        }
         else if(is_var(context)){
-            printf("13\n");
             node = get_variable(context);
         }
         else{
@@ -165,30 +161,47 @@ node_t* get_number(str_context* context){
     return _NUM(value);
 }
 //-----------------------------------------------------
-// нужно эти две функции переписать и проверять на слово в конце которого скоббочка стоит!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+//-----------------------------------------------------
 bool is_func(str_context* context){
     assert(context);
     int start_pos = context->pos;
-    size_t count_of_func = sizeof(arr_func) / sizeof(arr_func[0]);
-    for(size_t i = 0; i < count_of_func; i++){
-        if(is_next_word_like_this(context, arr_func[i])){
-            context->pos = start_pos;
-            return true;
-        }
+    if(!is_alpha(context->str[start_pos])) return false;
+    while(context->str[context->pos] != '\0'){
+        if(!is_alpha(context->str[context->pos]) && !is_digit(context->str[context->pos])) break;
+        context->pos++;
     }
-    return false;
-}
 
+    skip_non_signif_symb(context);
+    if(!is_next_word_like_this(context, open_bracket)){
+        context->pos = start_pos;
+        return false;
+    }
+
+    context->pos = start_pos;
+    //нужно добавить оператор инициализатор переменной
+    return true;
+}
 //-----------------------------------------------------
 node_t* get_function(str_context* context){
     assert(context);
-    size_t count_of_func = sizeof(arr_func) / sizeof(arr_func[0]);
-    for(size_t i = 0; i < count_of_func; i++){
-        if(is_next_word_like_this(context, arr_func[i])){
-            return _FUNC((type_of_function) i);
-        }
+
+    int copy_pos = context->pos;
+    int size_func_name = 0;
+    while(context->str[copy_pos] != '\0'){
+        if(!is_alpha(context->str[copy_pos]) && !is_digit(context->str[copy_pos])) break;
+        copy_pos++;
+        size_func_name++;
     }
-    return NULL;
+
+    char* func_name = (char*) calloc(size_func_name + 1, sizeof(char));
+    assert(func_name);
+
+    for(int i = 0; i < size_func_name; i++){
+        func_name[i] = context->str[context->pos];
+        context->pos++;
+    }
+
+    return _FUNC(func_name);
 }
 //-----------------------------------------------------
 bool is_oper(str_context* context){
@@ -245,6 +258,7 @@ bool is_var(str_context* context){
         context->pos++;
     }
 
+    skip_non_signif_symb(context);
     if(is_next_word_like_this(context, open_bracket)){
         context->pos = start_pos;
         return false;

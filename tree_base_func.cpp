@@ -14,7 +14,7 @@ node_t* create_node(type_of_node type, node_value val, node_t* left, node_t* rig
     new_node->type = type;    
     switch(type){
         case FUNC:
-            (new_node->val).func_type = val.func_type;
+            (new_node->val).func_name = val.func_name;
             break;
         case OP:
             (new_node->val).oper_type = val.oper_type;
@@ -45,16 +45,18 @@ node_t* create_num_node(type_of_node type, double num, node_t* left, node_t* rig
 //-----------------------------------------------------------------
 node_t* create_var_node(type_of_node type, char* var, node_t* left, node_t* right, node_t* parent){
     assert(type == VAR);
+    assert(var);
 
     node_value union_var = {.var_name = var};
     node_t* new_node = create_node(VAR, union_var, left, right, parent);
     return new_node;
 }
 //-----------------------------------------------------------------
-node_t* create_func_node(type_of_node type, type_of_function func, node_t* left, node_t* right, node_t* parent){
+node_t* create_func_node(type_of_node type, char* func, node_t* left, node_t* right, node_t* parent){
     assert(type == FUNC);
+    assert(func);
 
-    node_value union_func = {.func_type = func};
+    node_value union_func = {.func_name = func};
     node_t* new_node = create_node(FUNC, union_func, left, right, parent);
     return new_node;
 }
@@ -173,46 +175,46 @@ void create_func_node_viz(node_t* node, FILE* viz_file){
     assert(viz_file);
     assert(node->type == FUNC);
 
-    const size_t max_size_of_func_name = 100;
-    char func_name[max_size_of_func_name] = "";
+    // const size_t max_size_of_func_name = 100;
+    // char func_name[max_size_of_func_name] = "";
 
-    switch ((node->val).func_type)
-    {
-    case POW:   
-        strcpy(func_name, "^");
-        break;
-    case LOG:
-        strcpy(func_name, "log");
-        break;
-    case SIN:
-        strcpy(func_name, "sin");
-        break;
-    case COS:
-        strcpy(func_name, "cos");
-        break;
-    case TG:
-        strcpy(func_name, "tg");
-        break;  
-    case CTG:
-        strcpy(func_name, "ctg");
-        break;        
-    case ARCSIN:
-        strcpy(func_name, "arcsin");
-        break;
-    case ARCCOS:
-        strcpy(func_name, "arccos");
-        break;
-    case ARCTG:
-        strcpy(func_name, "arctg");
-        break;  
-    case ARCCTG:
-        strcpy(func_name, "arcctg");
-        break;                
-    default:
-        printf("Invalid type of function\n");
-        break;
-    }
-    fprintf(viz_file, "node%p[shape = circle, label = \"%s\", style = \"filled\", fillcolor = \"#8cd1e4\"];\n", (void*) node, func_name);
+    // switch ((node->val).func_type)
+    // {
+    // case POW:   
+    //     strcpy(func_name, "^");
+    //     break;
+    // case LOG:
+    //     strcpy(func_name, "log");
+    //     break;
+    // case SIN:
+    //     strcpy(func_name, "sin");
+    //     break;
+    // case COS:
+    //     strcpy(func_name, "cos");
+    //     break;
+    // case TG:
+    //     strcpy(func_name, "tg");
+    //     break;  
+    // case CTG:
+    //     strcpy(func_name, "ctg");
+    //     break;        
+    // case ARCSIN:
+    //     strcpy(func_name, "arcsin");
+    //     break;
+    // case ARCCOS:
+    //     strcpy(func_name, "arccos");
+    //     break;
+    // case ARCTG:
+    //     strcpy(func_name, "arctg");
+    //     break;  
+    // case ARCCTG:
+    //     strcpy(func_name, "arcctg");
+    //     break;                
+    // default:
+    //     printf("Invalid type of function\n");
+    //     break;
+    // }
+    fprintf(viz_file, "node%p[shape = circle, label = \"%s\", style = \"filled\", fillcolor = \"#91df72\"];\n", (void*) node, node->val.func_name);
 }
 //----------------------------------------------------------------------------
 void create_op_node_viz(node_t* node, FILE* viz_file){
@@ -337,7 +339,7 @@ node_t* node_copy(node_t* node){
     copy_node->type = node->type;
     switch(node->type){
         case FUNC:
-            (copy_node->val).func_type = (node->val).func_type;
+            (copy_node->val).func_name = (node->val).func_name;
             break;
         case OP:
             (copy_node->val).oper_type = (node->val).oper_type;
@@ -366,7 +368,7 @@ node_t* node_copy_without_new_node(node_t* node_copy_to, node_t* node_copy_from)
     node_copy_to->type   = node_copy_from->type;
     switch(node_copy_from->type){
         case FUNC:
-            (node_copy_to->val).func_type = (node_copy_from->val).func_type;
+            (node_copy_to->val).func_name = (node_copy_from->val).func_name;
             break;
         case OP:
             (node_copy_to->val).oper_type = (node_copy_from->val).oper_type;
