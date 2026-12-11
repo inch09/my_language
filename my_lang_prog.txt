@@ -1,5 +1,5 @@
 
-if(x + 2 +    3){
+while(x + 2 +    3){
     x = 2;
     newfunc();
     if(t + 5-1){

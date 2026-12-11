@@ -5,7 +5,8 @@ prior ::= '('add')' | func | var | num
 num ::= ['0'-'9']+
 var ::= ['a'-'z']+
 func ::= ['a'-'z''A'-'Z']{['a'-'z''A'-'Z''0'-'9']*}'('')';
-op ::= if | assign | declaration;
+op ::= if | assign | declaration | while;
 assign ::= var '=' add';'
-if ::= "if"'('add')''{' {op | func}+ '}'
-declaration ::= "int" var '=' add 
+if ::= "if"'(' add ')''{' {op | func}+ '}'
+declaration ::= "int" var '=' add
+while ::= "while"'(' add ')''{' {op | func}+ '}'  

@@ -267,6 +267,9 @@ void create_op_node_viz(node_t* node, FILE* viz_file){
     case CLBRACE:
         strcpy(oper_name, "}");
         break;
+    case WHILE:
+        strcpy(oper_name, "while");
+        break;    
     default:
         printf("Invalid type of operatiom\n");
         break;
