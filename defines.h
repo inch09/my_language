@@ -26,14 +26,16 @@ enum type_of_operation{
     CONNECT_NODE = 0,
     ASSIGN = 1,
     IF = 2,
-    OPBR = 4, //открыв скобочка
-    CLBR = 5, //закр скобочка
+    OPBRACKET = 4, //открыв скобочка
+    CLBRACKET = 5, //закр скобочка
     SEPAR = 6,
     DECLARATION = 7,
     ADD = 8,
     SUB = 9,
     MUL = 10,
-    DIV = 11
+    DIV = 11,
+    OPBRACE = 12, //открыв фигурная скобка
+    CLBRACE = 13  //закрыв фигурная скобка
 };
 //-----------------------------------------------------------------
 struct variable{

@@ -64,7 +64,7 @@ node_t* get_general(arr_tokens_context* context){
     set_node_left(global_connect_node, global_op_node);
     set_node_parent(global_op_node, global_connect_node);
 
-    while(context->ind_in_arr < context->tokens.count_tokens){
+    while((size_t) context->ind_in_arr < context->tokens.count_tokens){
         node_t* new_connect_node = _OP(CONNECT_NODE);
         set_node_right(current_connect_node, new_connect_node);
         set_node_parent(new_connect_node, current_connect_node);
@@ -124,10 +124,10 @@ node_t* get_mul(arr_tokens_context* context){
 node_t* get_prior(arr_tokens_context* context){
     assert(context);
 
-    if(context->tokens.arr[context->ind_in_arr]->val.oper_type == OPBR){
+    if(context->tokens.arr[context->ind_in_arr]->val.oper_type == OPBRACKET){
         context->ind_in_arr++;
         node_t* add_node = get_add(context);
-        if(context->tokens.arr[context->ind_in_arr]->val.oper_type != CLBR) return syntax_error("forget close bracket in prior add_node");
+        if(context->tokens.arr[context->ind_in_arr]->val.oper_type != CLBRACKET) return syntax_error("forget close bracket in prior add_node");
         context->ind_in_arr++;
         return add_node;
     }
@@ -197,14 +197,44 @@ node_t* get_if(arr_tokens_context* context){
     node_t* if_node = _OP(IF);
     context->ind_in_arr++;
     
-    if(context->tokens.arr[context->ind_in_arr]->val.oper_type != OPBR) return syntax_error("forget open bracket in condition if");
-    context->ind_in_arr++;
-    node_t* condition_node = get_add(context);
-    if(context->tokens.arr[context->ind_in_arr]->val.oper_type != CLBR) return syntax_error("forget close bracket in condition if");
+    if(context->tokens.arr[context->ind_in_arr]->type != OP ||
+       context->tokens.arr[context->ind_in_arr]->val.oper_type != OPBRACKET) return syntax_error("forget open bracket in condition if");
     context->ind_in_arr++;
 
+    node_t* condition_node = get_add(context);
+    if(context->tokens.arr[context->ind_in_arr]->type != OP ||
+       context->tokens.arr[context->ind_in_arr]->val.oper_type != CLBRACKET) return syntax_error("forget close bracket in condition if");
+    context->ind_in_arr++;
+
+    if(context->tokens.arr[context->ind_in_arr]->type != OP ||
+       context->tokens.arr[context->ind_in_arr]->val.oper_type != OPBRACE) return syntax_error("forget open brace in argument if");
+    context->ind_in_arr++;
     node_t* arg_if = get_op(context);
-    link_nodes(if_node, condition_node, arg_if);
+
+    node_t* general_connect_node = _OP(CONNECT_NODE);
+    node_t* current_connect_node = general_connect_node;
+    link_nodes(if_node, condition_node, general_connect_node);
+    set_node_left(general_connect_node, arg_if);
+    set_node_parent(arg_if, general_connect_node);
+
+
+    while(context->tokens.arr[context->ind_in_arr]->val.oper_type != CLBRACE){
+        node_t* new_connect_node = _OP(CONNECT_NODE);
+        set_node_right(current_connect_node, new_connect_node);
+        set_node_parent(new_connect_node, current_connect_node);
+
+        node_t* node = get_op(context);
+        set_node_left(new_connect_node, node);
+        set_node_parent(node, new_connect_node);
+
+        current_connect_node = new_connect_node;   
+    }
+
+    if(context->tokens.arr[context->ind_in_arr]->type != OP ||
+       context->tokens.arr[context->ind_in_arr]->val.oper_type != CLBRACE) return syntax_error("forget close brace in argument if");
+    context->ind_in_arr++;
+
+
     return if_node;
 }
 //-----------------------------------------------------------

@@ -31,6 +31,8 @@ const char* ADD_word = "+";
 const char* SUB_word = "-";
 const char* MUL_word = "*";
 const char* DIV_word = "/";
+const char* open_brace = "{";  //фигурная скобка
+const char* close_brace = "}"; //фигурная скобка
 //-----------------------------------------------------
 const char* arr_func[] = {"pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
 // const char* arr_unary_func[] = {"sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
@@ -138,7 +140,7 @@ arr_of_tokens lexical_analyzis(str_context* context){
 
     // for debug
     for(size_t i = 0; i < tokens.count_tokens - 1; i++){
-        printf("i = %d\n", i);
+        printf("i = %zu\n", i);
         assert(tokens.arr[i]);
         link_nodes(tokens.arr[i], NULL, tokens.arr[i+1]);
     }
@@ -206,6 +208,8 @@ bool is_oper(str_context* context){
     if(is_next_word_like_this(context, SUB_word)) is_oper = true;
     if(is_next_word_like_this(context, MUL_word)) is_oper = true;
     if(is_next_word_like_this(context, DIV_word)) is_oper = true;
+    if(is_next_word_like_this(context, open_brace)) is_oper = true;
+    if(is_next_word_like_this(context, close_brace)) is_oper = true;
 
     context->pos = start_pos;
     printf("is oper = %d\n", is_oper);
@@ -216,8 +220,8 @@ node_t* get_oper(str_context* context){
     assert(context);
     // int start_pos = context->pos;
 
-    if(is_next_word_like_this(context, open_bracket)) return _OP(OPBR);
-    if(is_next_word_like_this(context, close_bracket)) return _OP(CLBR);
+    if(is_next_word_like_this(context, open_bracket)) return _OP(OPBRACKET);
+    if(is_next_word_like_this(context, close_bracket)) return _OP(CLBRACKET);
     if(is_next_word_like_this(context, IF_word)) return _OP(IF);
     if(is_next_word_like_this(context, ASSIGNMENT_word)) return _OP(ASSIGN);
     if(is_next_word_like_this(context, SEPARATOR_word)) return _OP(SEPAR);
@@ -226,6 +230,8 @@ node_t* get_oper(str_context* context){
     if(is_next_word_like_this(context, SUB_word)) return _OP(SUB);
     if(is_next_word_like_this(context, MUL_word)) return _OP(MUL);
     if(is_next_word_like_this(context, DIV_word)) return _OP(DIV);
+    if(is_next_word_like_this(context, open_brace)) return _OP(OPBRACE);
+    if(is_next_word_like_this(context, close_brace)) return _OP(CLBRACE);
 
     return NULL;
 }
