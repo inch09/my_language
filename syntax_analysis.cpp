@@ -41,8 +41,22 @@ int main(){
     char* str = create_str_buffer("my_lang_prog.txt");
 
 
-    str_context context = {};
+    lex_analysis_context context = {};
     context.str = str;
+    context.pos = 0;
+    variable_arr var_arr = {};
+    function_arr func_arr = {};
+    var_arr.max_num_of_vars = 1;
+    func_arr.max_num_of_functions = 1;
+    variable* arr_var = (variable*) calloc(var_arr.max_num_of_vars, sizeof(variable));
+    assert(arr_var);
+    var_arr.arr = arr_var;
+    function* arr_func = (function*) calloc(func_arr.max_num_of_functions, sizeof(function));
+    assert(arr_func);
+    func_arr.arr = arr_func;
+    context.var_arr = var_arr;
+    context.func_arr = func_arr;
+
 
     arr_of_tokens tokens = lexical_analyzis(&context);
     //tree_viz(tokens.arr[0], viz_file);

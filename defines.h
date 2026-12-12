@@ -44,9 +44,21 @@ struct variable{
     double value;
 };
 //-----------------------------------------------------------------
+struct function{
+    char* name;
+    int count_parameters;
+};
+//-----------------------------------------------------------------
 struct variable_arr{
     variable* arr;
     size_t num_of_vars;
+    size_t max_num_of_vars;
+};
+//-----------------------------------------------------------------
+struct function_arr{
+    function* arr;
+    size_t num_of_functions;
+    size_t max_num_of_functions;
 };
 //-----------------------------------------------------------------
 enum type_of_variable{

@@ -8,9 +8,11 @@
 #include "tree_base_func.h"
 
 //-----------------------------------------------------------
-struct str_context{
+struct lex_analysis_context{
     const char* str;
     int pos;
+    variable_arr var_arr;
+    function_arr func_arr;
 };
 //-----------------------------------------------------
 struct arr_of_tokens{
@@ -26,7 +28,8 @@ const char* close_bracket = ")";
 const char* IF_word = "if"; // подумать может что-то из дурака там много если
 const char* ASSIGNMENT_word = "="; //
 const char* SEPARATOR_word = ";"; //будет ХОЙ
-const char* DECLARATION_word = "int"; //что-нибудь тоже из сектора
+const char* DECLARATION_VAR_word = "int"; //что-нибудь тоже из сектора
+const char* DECLARATION_FUNC_word = "intf"; //что-нибудь тоже из сектора
 const char* ADD_word = "+";
 const char* SUB_word = "-";
 const char* MUL_word = "*";
@@ -39,23 +42,31 @@ const char* arr_func[] = {"pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "ar
 // const char* arr_unary_func[] = {"sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
 // const char* arr_binary_func[] = {"+", "-", "*", "/", "pow", "log"};
 //-----------------------------------------------------
-arr_of_tokens lexical_analyzis(str_context* context);
-bool is_num(str_context* context);
-node_t* get_number(str_context* context);
-bool is_func(str_context* context);
-node_t* get_function(str_context* context);
-bool is_oper(str_context* context);
-node_t* get_oper(str_context* context);
-bool is_var(str_context* context);
-node_t* get_variable(str_context* context);
+arr_of_tokens lexical_analyzis(lex_analysis_context* context);
 //-----------------------------------------------------
-void skip_non_signif_symb(str_context* context);
-bool skip_whitespaces_and_newlines(str_context* context);
-bool skip_comments(str_context* context);
+bool is_num(lex_analysis_context* context);
+node_t* get_number(lex_analysis_context* context);
 //-----------------------------------------------------
-void skip_non_signif_symb(str_context* context);
-bool skip_whitespaces_and_newlines(str_context* context);
-bool skip_comments(str_context* context);
+bool is_func(lex_analysis_context* context);
+char* get_func_name(lex_analysis_context* context);
+node_t* get_function(lex_analysis_context* context);
+node_t* get_decl_func(lex_analysis_context* context);
+//-----------------------------------------------------
+bool is_oper(lex_analysis_context* context);
+node_t* get_oper(lex_analysis_context* context);
+//-----------------------------------------------------
+bool is_var(lex_analysis_context* context);
+char* get_variable_name(lex_analysis_context* context);
+node_t* get_variable(lex_analysis_context* context);
+node_t* get_decl_var(lex_analysis_context* context);
+//-----------------------------------------------------
+void skip_non_signif_symb(lex_analysis_context* context);
+bool skip_whitespaces_and_newlines(lex_analysis_context* context);
+bool skip_comments(lex_analysis_context* context);
+//-----------------------------------------------------
+void skip_non_signif_symb(lex_analysis_context* context);
+bool skip_whitespaces_and_newlines(lex_analysis_context* context);
+bool skip_comments(lex_analysis_context* context);
 //-----------------------------------------------------
 char* create_str_buffer(const char* file_name);
 size_t get_file_size(const char* file_name);
@@ -63,9 +74,11 @@ size_t get_file_size(const char* file_name);
 bool is_alpha(char c);
 bool is_digit(char c);
 //-----------------------------------------------------
-bool is_next_word_like_this(str_context* context, const char* word_of_interest);
-int syntax_err(str_context* context);
+bool is_next_word_like_this(lex_analysis_context* context, const char* word_of_interest);
+int syntax_err(lex_analysis_context* context);
 //-----------------------------------------------------
+void add_new_var(lex_analysis_context* context, char* var_name);
+void add_new_func(lex_analysis_context* context, char* func_name);
 // int main(){
 //     FILE* viz_file = fopen("tree.txt", "w");
 //     assert(viz_file); 
@@ -74,7 +87,7 @@ int syntax_err(str_context* context);
 //     char* str = create_str_buffer("my_lang_prog.txt");
 
 
-//     str_context context = {};
+//     lex_analysis_context context = {};
 //     context.str = str;
 
 //     arr_of_tokens tokens = lexical_analyzis(&context, &arr_of_var);
@@ -86,7 +99,7 @@ int syntax_err(str_context* context);
 //     return 0;
 // }
 //-----------------------------------------------------
-arr_of_tokens lexical_analyzis(str_context* context){
+arr_of_tokens lexical_analyzis(lex_analysis_context* context){
     assert(context);
 
     const size_t start_len_tokens_arr = 10;
@@ -110,6 +123,7 @@ arr_of_tokens lexical_analyzis(str_context* context){
         } 
         else if(is_oper(context)){
             node = get_oper(context);
+            assert(node);
         }
         else if(is_func(context)){
             node = get_function(context);
@@ -142,16 +156,17 @@ arr_of_tokens lexical_analyzis(str_context* context){
         link_nodes(tokens.arr[i], NULL, tokens.arr[i+1]);
     }
 
+
     return tokens;
 }
 //-----------------------------------------------------
-bool is_num(str_context* context){
+bool is_num(lex_analysis_context* context){
     assert(context);
     char our_symb = context->str[context->pos];
     return (our_symb >= '0' && our_symb <= '9');
 }
 //-----------------------------------------------------
-node_t* get_number(str_context* context){
+node_t* get_number(lex_analysis_context* context){
     assert(context);
     int value = 0;
     while(context->str[context->pos] >= '0' &&
@@ -163,7 +178,7 @@ node_t* get_number(str_context* context){
 }
 //-----------------------------------------------------
 //-----------------------------------------------------
-bool is_func(str_context* context){
+bool is_func(lex_analysis_context* context){
     assert(context);
     int start_pos = context->pos;
     if(!is_alpha(context->str[start_pos])) return false;
@@ -183,7 +198,7 @@ bool is_func(str_context* context){
     return true;
 }
 //-----------------------------------------------------
-node_t* get_function(str_context* context){
+char* get_func_name(lex_analysis_context* context){
     assert(context);
 
     int copy_pos = context->pos;
@@ -202,10 +217,15 @@ node_t* get_function(str_context* context){
         context->pos++;
     }
 
-    return _FUNC(func_name);
+    return func_name;
 }
 //-----------------------------------------------------
-bool is_oper(str_context* context){
+node_t* get_function(lex_analysis_context* context){
+    assert(context);
+    return _FUNC(get_func_name(context));
+}
+//-----------------------------------------------------
+bool is_oper(lex_analysis_context* context){
     assert(context);
     int start_pos = context->pos;
 
@@ -217,7 +237,8 @@ bool is_oper(str_context* context){
     if(is_next_word_like_this(context, IF_word)) is_oper = true;
     if(is_next_word_like_this(context, ASSIGNMENT_word)) is_oper = true;
     if(is_next_word_like_this(context, SEPARATOR_word)) is_oper = true;
-    if(is_next_word_like_this(context, DECLARATION_word)) is_oper = true;
+    if(is_next_word_like_this(context, DECLARATION_VAR_word)) is_oper = true;
+    if(is_next_word_like_this(context, DECLARATION_FUNC_word)) is_oper = true;
     if(is_next_word_like_this(context, ADD_word)) is_oper = true;
     if(is_next_word_like_this(context, SUB_word)) is_oper = true;
     if(is_next_word_like_this(context, MUL_word)) is_oper = true;
@@ -231,16 +252,23 @@ bool is_oper(str_context* context){
     return is_oper;
 }
 //-----------------------------------------------------
-node_t* get_oper(str_context* context){
+node_t* get_oper(lex_analysis_context* context){
     assert(context);
-    // int start_pos = context->pos;
+    int start_pos = context->pos;
 
     if(is_next_word_like_this(context, open_bracket)) return _OP(OPBRACKET);
     if(is_next_word_like_this(context, close_bracket)) return _OP(CLBRACKET);
     if(is_next_word_like_this(context, IF_word)) return _OP(IF);
     if(is_next_word_like_this(context, ASSIGNMENT_word)) return _OP(ASSIGN);
     if(is_next_word_like_this(context, SEPARATOR_word)) return _OP(SEPAR);
-    if(is_next_word_like_this(context, DECLARATION_word)) return _OP(DECLARATION);
+    if(is_next_word_like_this(context, DECLARATION_VAR_word)){
+        context->pos = start_pos;
+        return get_decl_var(context);
+    }
+    if(is_next_word_like_this(context, DECLARATION_FUNC_word)){
+        context->pos = start_pos;
+        return get_decl_func(context);
+    }
     if(is_next_word_like_this(context, ADD_word)) return _OP(ADD);
     if(is_next_word_like_this(context, SUB_word)) return _OP(SUB);
     if(is_next_word_like_this(context, MUL_word)) return _OP(MUL);
@@ -252,7 +280,59 @@ node_t* get_oper(str_context* context){
     return NULL;
 }
 //-----------------------------------------------------
-bool is_var(str_context* context){
+node_t* get_decl_var(lex_analysis_context* context){
+    assert(context);
+
+    //int start_pos = context->pos;
+    if(!is_next_word_like_this(context, DECLARATION_VAR_word)){
+        printf("error call get_decl_var()\n");
+        assert(0);
+        return NULL;
+    }
+
+    skip_non_signif_symb(context);
+    if(!is_var(context)){
+        printf("error call get_decl_var()\n");
+        assert(0);
+        return NULL;
+    }
+    
+
+    int rememb_pos = context->pos;
+    char* var_name = get_variable_name(context);
+    context->pos = rememb_pos;
+    add_new_var(context, var_name);
+
+    return _OP(DECLARATION);
+}
+//-----------------------------------------------------
+node_t* get_decl_func(lex_analysis_context* context){
+    assert(context);
+
+    //int start_pos = context->pos;
+    if(!is_next_word_like_this(context, DECLARATION_FUNC_word)){
+        printf("error call get_decl_func()\n");
+        assert(0);
+        return NULL;
+    }
+
+    skip_non_signif_symb(context);
+    if(!is_func(context)){
+        printf("error call get_decl_func()\n");
+        assert(0);
+        return NULL;
+    }
+    
+
+    int rememb_pos = context->pos;
+    char* func_name = get_func_name(context);
+    context->pos = rememb_pos;
+    add_new_func(context, func_name);
+
+    return _OP(DECLARATION);
+}
+//-----------------------------------------------------
+bool is_var(lex_analysis_context* context){
     assert(context);
     int start_pos = context->pos;
     if(!is_alpha(context->str[start_pos])) return false;
@@ -273,7 +353,7 @@ bool is_var(str_context* context){
 }
 
 //-----------------------------------------------------
-node_t* get_variable(str_context* context){
+char* get_variable_name(lex_analysis_context* context){
     assert(context);
 
     int copy_pos = context->pos;
@@ -292,11 +372,16 @@ node_t* get_variable(str_context* context){
         context->pos++;
     }
 
-    return _VAR(var_name);
+    return var_name;
+}
+//-----------------------------------------------------
+node_t* get_variable(lex_analysis_context* context){
+    assert(context);
+    return _VAR(get_variable_name(context));
 }
 
 //-----------------------------------------------------
-void skip_non_signif_symb(str_context* context){
+void skip_non_signif_symb(lex_analysis_context* context){
     assert(context);
 
     while(true){
@@ -307,7 +392,7 @@ void skip_non_signif_symb(str_context* context){
 
 }
 //-----------------------------------------------------
-bool skip_whitespaces_and_newlines(str_context* context){
+bool skip_whitespaces_and_newlines(lex_analysis_context* context){
     assert(context);
 
     bool is_there_space_or_newline = false;
@@ -318,7 +403,7 @@ bool skip_whitespaces_and_newlines(str_context* context){
     return is_there_space_or_newline;
 }
 //-----------------------------------------------------
-bool skip_comments(str_context* context){
+bool skip_comments(lex_analysis_context* context){
     assert(context);
 
     int start_pos = context->pos;
@@ -377,7 +462,7 @@ bool is_digit(char c){
     return is_digit;
 }
 //-----------------------------------------------------------
-bool is_next_word_like_this(str_context* context, const char* word_of_interest){
+bool is_next_word_like_this(lex_analysis_context* context, const char* word_of_interest){
     assert(context);
     assert(word_of_interest);
 
@@ -410,7 +495,66 @@ bool is_next_word_like_this(str_context* context, const char* word_of_interest){
     return true;
 }
 //-----------------------------------------------------------
-int syntax_err(str_context* context){
+void add_new_var(lex_analysis_context* context, char* var_name){
+    assert(context);
+    assert(var_name);
+
+
+    if(context->var_arr.max_num_of_vars == 0) context->var_arr.max_num_of_vars++;
+    const size_t scale_coeff = 2;
+
+    for(size_t i = 0; i < context->var_arr.num_of_vars; i++){
+        if(strcmp(var_name, context->var_arr.arr[i].name) == 0){
+            printf("such a variable already exists\n");
+            assert(0);
+            return;
+        }
+    }
+
+    if(context->var_arr.max_num_of_vars == context->var_arr.num_of_vars){
+        variable* new_arr_ptr = (variable*) realloc(context->var_arr.arr, scale_coeff * context->var_arr.num_of_vars * sizeof(variable));
+        assert(new_arr_ptr);
+        context->var_arr.arr = new_arr_ptr;
+        context->var_arr.max_num_of_vars *= scale_coeff;
+    }
+
+    variable new_var = {.name = var_name, .value = 0};
+    context->var_arr.arr[context->var_arr.num_of_vars] = new_var;
+    context->var_arr.num_of_vars++;
+
+    return;
+}
+//-----------------------------------------------------------
+void add_new_func(lex_analysis_context* context, char* func_name){
+    assert(context);
+    assert(func_name);
+
+    if(context->func_arr.max_num_of_functions == 0) context->func_arr.max_num_of_functions++;
+    const size_t scale_coeff = 2;
+
+    for(size_t i = 0; i < context->func_arr.num_of_functions; i++){
+        if(strcmp(func_name, context->func_arr.arr[i].name) == 0){
+            printf("such a variable already exists\n");
+            assert(0);
+            return;
+        }
+    }
+
+    if(context->func_arr.max_num_of_functions == context->func_arr.num_of_functions){
+        function* new_arr_ptr = (function*) realloc(context->func_arr.arr, scale_coeff * context->func_arr.num_of_functions * sizeof(function));
+        assert(new_arr_ptr);
+        context->func_arr.arr = new_arr_ptr;
+        context->func_arr.max_num_of_functions *= scale_coeff;
+    }
+
+    function new_func = {.name = func_name, .count_parameters = 0};
+    context->func_arr.arr[context->func_arr.num_of_functions] = new_func;
+    context->func_arr.num_of_functions++;
+
+    return;
+}
+//-----------------------------------------------------------
+int syntax_err(lex_analysis_context* context){
     printf("<%s>, %d\n", context->str, context->pos);
     for(int i = 0; i < context->pos; i++){
         printf(" ");
