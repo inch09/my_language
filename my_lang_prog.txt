@@ -1,7 +1,7 @@
-func1();
-func2();
-func3();
-func4();
+intf func1(){}
+intf func2(){}
+intf func3(){}
+intf func4(){}
 int a = 1;
 int b = 2;
 int c = 3;
@@ -9,14 +9,15 @@ int d = 4;
 int e = 5;
 while(x + 2 +    3){
     x = 2;
-    newfunc();
+    intf newfunc(){}
     if(t + 5-1){
         x = 1 + 7*y //6767676//;
         x = 9;
         y = 1000-7;
     }
 }
-func();
+intf func(){}
+//int a = 1;//
 int u = 7 -5;
 int z = 0;
 s = 6767;
