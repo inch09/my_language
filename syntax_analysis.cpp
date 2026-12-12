@@ -60,12 +60,12 @@ int main(){
 
 
     arr_of_tokens tokens = lexical_analyzis(&context);
-    tree_viz(tokens.arr[0], viz_file);
+    //tree_viz(tokens.arr[0], viz_file);
 
     arr_tokens_context arr_context = {.tokens = tokens, .ind_in_arr = 0};
     node_t* root = get_general(&arr_context);
 
-    //tree_viz(root, viz_file);
+    tree_viz(root, viz_file);
 
     delete_tree(tokens.arr[0]);
     fclose(viz_file);
@@ -233,6 +233,7 @@ node_t* get_op(arr_tokens_context* context){
     if(GETOPTYPE(context) == WHILE) return get_while(context);
 
 
+    if(GETOPTYPE(context) == CLBRACE) printf("<%d>\n", context->ind_in_arr);
     syntax_error("unknown type of oper");
     return NULL;
 }
@@ -360,7 +361,7 @@ node_t* get_declaration_func(arr_tokens_context* context){
     link_nodes(func_node, global_connect_node, NULL);
     node_t* current_connect_node = global_connect_node;
 
-    while(GETTYPE(context) == OP || GETTYPE(context) == FUNC){
+    while((GETTYPE(context) == OP && GETOPTYPE(context) != CLBRACE) || GETTYPE(context) == FUNC){
         node_t* node = NULL;
         node_t* new_connect_node = _OP(CONNECT_NODE);
         if(GETTYPE(context) == OP && GETOPTYPE(context) == DECLARATION){
