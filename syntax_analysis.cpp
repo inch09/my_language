@@ -176,6 +176,7 @@ node_t* get_op(arr_tokens_context* context){
         else return syntax_error("unknown type_of_declaration");
     }
     if(GETOPTYPE(context) == WHILE) return get_while(context);
+    if(GETOPTYPE(context) == BREAK) return get_break(context);
     if(GETOPTYPE(context) == CALL) return get_call(context);
 
 
@@ -376,6 +377,18 @@ node_t* get_while(arr_tokens_context* context){
 
 
     return while_node;
+}
+//-----------------------------------------------------------
+node_t* get_break(arr_tokens_context* context){
+    assert(context);
+    if(GETTYPE(context) != OP || GETOPTYPE(context) != BREAK) return syntax_error("error call get_break()");
+    node_t* break_node =  _OP(BREAK);
+    context->ind_in_arr++;
+    if(GETTYPE(context) != OP || GETOPTYPE(context) != SEPAR) return syntax_error("forget separation symbol after break");
+    context->ind_in_arr++;
+
+    //здесь будет линковка с параметрами
+    return break_node;
 }
 //-----------------------------------------------------------
 node_t* get_call(arr_tokens_context* context){

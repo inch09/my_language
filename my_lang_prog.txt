@@ -9,4 +9,5 @@ while(a - 3){
     if(a - 2){
         a = a * 2;
     }
+    break;
 }

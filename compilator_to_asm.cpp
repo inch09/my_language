@@ -141,6 +141,7 @@ void process_op_node(node_t* node, compilation_context* context){
     else if(op_type == MUL) process_arithm_op_node(node, context);
     else if(op_type == DIV) process_arithm_op_node(node, context);
     else if(op_type == WHILE) process_while_node(node, context);
+    else if(op_type == BREAK) process_break_node(node, context);
     //if(op_type == CALL) process_call_node(node, context);
     else{
         printf("unknow type of node\n");
@@ -212,6 +213,8 @@ void process_if_node(node_t* node, compilation_context* context){
     } 
 
     size_t count_of_if = context->count_of_if;
+    context->count_of_if++;
+
     fprintf(context->asm_file, "PUSH 0\n");
     fprintf(context->asm_file, "JE end_of_if_%zu\n", count_of_if);
 
@@ -223,7 +226,6 @@ void process_if_node(node_t* node, compilation_context* context){
     } 
     
     fprintf(context->asm_file, ":end_of_if_%zu\n", count_of_if);
-    context->count_of_if++;
     return;
 }
 //--------------------------------------------------
@@ -328,6 +330,8 @@ void process_while_node(node_t* node, compilation_context* context){
 
     
     size_t count_of_while = context->count_of_while;
+    context->count_of_while++;
+
     fprintf(context->asm_file, ":start_of_while_%zu\n", count_of_while);
 
     if(is_node_have_left(node)) from_ast_to_asm(node->left, context);
@@ -349,9 +353,21 @@ void process_while_node(node_t* node, compilation_context* context){
     
     fprintf(context->asm_file, "JMP start_of_while_%zu\n", count_of_while);
     fprintf(context->asm_file, ":end_of_while_%zu\n", count_of_while);
-    context->count_of_while++;
     return;
 
+}
+//--------------------------------------------------
+void process_break_node(node_t* node, compilation_context* context){
+    assert(node);
+    assert(context);
+
+    if(get_node_type(node) != OP || get_node_op_type(node) != BREAK){
+        printf("error call process_break_node()");
+        assert(0);
+        return;
+    }
+
+    fprintf(context->asm_file, "JMP end_of_while_%zu\n", context->count_of_while - 1);
 }
 //--------------------------------------------------
 type_of_node get_node_type(node_t* node){

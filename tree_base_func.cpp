@@ -270,6 +270,9 @@ void create_op_node_viz(node_t* node, FILE* viz_file){
     case WHILE:
         strcpy(oper_name, "while");
         break;
+    case BREAK:
+        strcpy(oper_name, "break");
+        break;
     case CALL:
         strcpy(oper_name, "call");
         break;        

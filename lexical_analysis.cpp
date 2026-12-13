@@ -20,8 +20,9 @@ const char* SUB_word = "-";
 const char* MUL_word = "*";
 const char* DIV_word = "/";
 const char* open_brace = "{";  //фигурная скобка
-const char* close_brace = "}";
-const char* WHILE_word = "while"; //фигурная скобка
+const char* close_brace = "}"; //фигурная скобка
+const char* WHILE_word = "while"; 
+const char* BREAK_word = "break"; 
 const char* CALL_word = "call";
 //-----------------------------------------------------
 const char* arr_func[] = {"pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
@@ -183,6 +184,7 @@ bool is_oper(lex_analysis_context* context){
     if(is_next_word_like_this(context, open_brace)) is_oper = true;
     if(is_next_word_like_this(context, close_brace)) is_oper = true;
     if(is_next_word_like_this(context, WHILE_word)) is_oper = true;
+    if(is_next_word_like_this(context, BREAK_word)) is_oper = true;
     if(is_next_word_like_this(context, CALL_word)) is_oper = true;
 
     context->pos = start_pos;
@@ -214,6 +216,7 @@ node_t* get_oper(lex_analysis_context* context){
     if(is_next_word_like_this(context, open_brace)) return _OP(OPBRACE);
     if(is_next_word_like_this(context, close_brace)) return _OP(CLBRACE);
     if(is_next_word_like_this(context, WHILE_word)) return _OP(WHILE);
+    if(is_next_word_like_this(context, BREAK_word)) return _OP(BREAK);
     if(is_next_word_like_this(context, CALL_word)) return _OP(CALL);
 
     return NULL;
