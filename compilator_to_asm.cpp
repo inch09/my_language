@@ -30,20 +30,25 @@ int main(){
     context.var_arr = var_arr;
     context.func_arr = func_arr;
 
-
     arr_of_tokens tokens = lexical_analyzis(&context);
     //tree_viz(tokens.arr[0], viz_file);
 
     arr_tokens_context arr_context = {.tokens = tokens, .ind_in_arr = 0};
     node_t* root = get_general(&arr_context);
-
     tree_viz(root, viz_file);
+
+    FILE* asm_file = fopen("asm_file.txt", "w");
+    assert(asm_file);
+    
+    compilation_context comp_context = {.arr_of_var = context.var_arr, .arr_of_func = context.func_arr, .asm_file = asm_file};
+    from_ast_to_asm(root, &comp_context);
+
 
     delete_tree(tokens.arr[0]);
     delete_tree(root);
     fclose(viz_file);
+    fclose(asm_file);
 
-    return 0;
     return 0;
 }
 //----------------------------------------------------------
@@ -127,18 +132,20 @@ void process_op_node(node_t* node, compilation_context* context){
 
     type_of_operation op_type = get_node_op_type(node);
     if(op_type == CONNECT_NODE) process_connect_node(node, context);
-    if(op_type == ASSIGN) process_assign_node(node, context);
+    else if(op_type == ASSIGN) process_assign_node(node, context);
     //if(op_type == IF) process_if_node(node, context);
-    if(op_type == DECLARATION) process_declaration_node(node, context);
-    if(op_type == ADD) process_arithm_op_node(node, context);
-    if(op_type == SUB) process_arithm_op_node(node, context);
-    if(op_type == MUL) process_arithm_op_node(node, context);
-    if(op_type == DIV) process_arithm_op_node(node, context);
+    else if(op_type == DECLARATION) process_declaration_node(node, context);
+    else if(op_type == ADD) process_arithm_op_node(node, context);
+    else if(op_type == SUB) process_arithm_op_node(node, context);
+    else if(op_type == MUL) process_arithm_op_node(node, context);
+    else if(op_type == DIV) process_arithm_op_node(node, context);
     //if(op_type == WHILE) process_while_node(node, context);
     //if(op_type == CALL) process_call_node(node, context);
-
-    printf("unknow type of node\n");
-    assert(0);
+    else{
+        printf("unknow type of node\n");
+        assert(0);
+        return;
+    }
     return;
 }
 //--------------------------------------------------
@@ -197,14 +204,16 @@ void process_declaration_node(node_t* node, compilation_context* context){
         return;
     }
 
-    if(is_node_have_right(node)) from_ast_to_asm(node->right, context);
+    node_t* assign_node = node->left;
+
+    if(is_node_have_right(assign_node)) from_ast_to_asm(assign_node->right, context);
     else{
         printf("assignment without value\n");
         assert(0);
         return;
     } 
 
-    if(is_node_have_left(node)) assign_value_to_var(node->left, context);
+    if(is_node_have_left(assign_node)) assign_value_to_var(assign_node->left, context);
     else{
         printf("assignment without var\n");
         assert(0);
