@@ -30,3 +30,37 @@ PUSH 2
 POP AX
 POPM [AX]
 :end_of_if_0
+:start_of_while_0
+PUSH 0
+POP AX
+PSHM [AX]
+PUSH 3
+SUB
+PUSH 0
+JE end_of_while_0
+PUSH 0
+POP AX
+PSHM [AX]
+PUSH 1
+ADD
+PUSH 0
+POP AX
+POPM [AX]
+PUSH 0
+POP AX
+PSHM [AX]
+PUSH 2
+SUB
+PUSH 0
+JE end_of_if_1
+PUSH 0
+POP AX
+PSHM [AX]
+PUSH 2
+MUL
+PUSH 0
+POP AX
+POPM [AX]
+:end_of_if_1
+JMP start_of_while_0
+:end_of_while_0
