@@ -1,6 +1,8 @@
 #ifndef DEFINES_H
 #define DEFINES_H
 
+#include <stddef.h>
+
 //-----------------------------------------------------------------
 enum type_of_node{
     FUNC = 0,

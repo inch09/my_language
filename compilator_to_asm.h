@@ -1,0 +1,32 @@
+#ifndef COMPTOASM_H
+#define COMPTOASM_H
+
+#include <stdio.h>
+#include "defines.h"
+// в нашей оперативке процессора переменная лежит под тем же индексом что и в массиве переменных
+//--------------------------------------------------
+struct compilation_context{
+    variable_arr arr_of_var;
+    function_arr arr_of_func;
+    FILE* asm_file;
+};
+//--------------------------------------------------
+void from_ast_to_asm(node_t* node, compilation_context* context);
+void process_num_node(node_t* node, compilation_context* context);
+void process_op_node(node_t* node, compilation_context* context);
+void process_var_value_node(node_t* node, compilation_context* context);
+//void process_func_node(node_t* node, compilation_context* context);
+//--------------------------------------------------
+void process_connect_node(node_t* node, compilation_context* context);
+void process_assign_node(node_t* node, compilation_context* context);
+void process_declaration_node(node_t* node, compilation_context* context);
+void process_arithm_op_node(node_t* node, compilation_context* context);
+//--------------------------------------------------
+type_of_node get_node_type(node_t* node);
+type_of_operation get_node_op_type(node_t* node);
+//--------------------------------------------------
+int find_var_in_arr_of_var(compilation_context* context, const char* var_name);
+void assign_value_to_var(node_t* node, compilation_context* context);
+//--------------------------------------------------
+
+#endif

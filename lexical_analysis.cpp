@@ -1,24 +1,9 @@
-#include <stdio.h>
-#include <assert.h>
-#include <sys/stat.h>
-
-#include "defines.h"
 #include "dsl.h"
-//#include "parser.h"
+#include "sys\stat.h"
 #include "tree_base_func.h"
-
-//-----------------------------------------------------------
-struct lex_analysis_context{
-    const char* str;
-    int pos;
-    variable_arr var_arr;
-    function_arr func_arr;
-};
-//-----------------------------------------------------
-struct arr_of_tokens{
-    node_t** arr;
-    size_t count_tokens;
-};
+#include "lexical_analysis.h"
+#include <assert.h>
+#include <string.h>
 //-----------------------------------------------------
 const char* start_comment_word = "//"; //потом что-нибудь с сектором газа придумать
 const char* end_comment_word = "//";
@@ -42,48 +27,6 @@ const char* CALL_word = "call";
 const char* arr_func[] = {"pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
 // const char* arr_unary_func[] = {"sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
 // const char* arr_binary_func[] = {"+", "-", "*", "/", "pow", "log"};
-//-----------------------------------------------------
-arr_of_tokens lexical_analyzis(lex_analysis_context* context);
-//-----------------------------------------------------
-bool is_num(lex_analysis_context* context);
-node_t* get_number(lex_analysis_context* context);
-//-----------------------------------------------------
-bool is_func(lex_analysis_context* context);
-char* get_func_name(lex_analysis_context* context);
-node_t* get_function(lex_analysis_context* context);
-node_t* get_decl_func(lex_analysis_context* context);
-//-----------------------------------------------------
-bool is_oper(lex_analysis_context* context);
-node_t* get_oper(lex_analysis_context* context);
-//-----------------------------------------------------
-bool is_var(lex_analysis_context* context);
-char* get_variable_name(lex_analysis_context* context);
-node_t* get_variable(lex_analysis_context* context);
-node_t* get_decl_var(lex_analysis_context* context);
-//-----------------------------------------------------
-void skip_non_signif_symb(lex_analysis_context* context);
-bool skip_whitespaces_and_newlines(lex_analysis_context* context);
-bool skip_comments(lex_analysis_context* context);
-//-----------------------------------------------------
-void skip_non_signif_symb(lex_analysis_context* context);
-bool skip_whitespaces_and_newlines(lex_analysis_context* context);
-bool skip_comments(lex_analysis_context* context);
-//-----------------------------------------------------
-char* create_str_buffer(const char* file_name);
-size_t get_file_size(const char* file_name);
-//-----------------------------------------------------
-bool is_alpha(char c);
-bool is_digit(char c);
-//-----------------------------------------------------
-bool is_next_word_like_this(lex_analysis_context* context, const char* word_of_interest);
-int syntax_err(lex_analysis_context* context);
-//-----------------------------------------------------
-void add_new_var(lex_analysis_context* context, char* var_name);
-void add_new_func(lex_analysis_context* context, char* func_name);
-//-----------------------------------------------------
-bool is_there_var_in_var_arr(lex_analysis_context* context, const char* var_name);
-bool is_there_func_in_func_arr(lex_analysis_context* context, const char* func_name);
-
 //-----------------------------------------------------
 arr_of_tokens lexical_analyzis(lex_analysis_context* context){
     assert(context);
@@ -523,7 +466,7 @@ void add_new_var(lex_analysis_context* context, char* var_name){
         context->var_arr.max_num_of_vars *= scale_coeff;
     }
 
-    variable new_var = {.name = var_name, .value = 0};
+    variable new_var = {.name = var_name, .value = 0, .ind_in_ram = 0};
     context->var_arr.arr[context->var_arr.num_of_vars] = new_var;
     context->var_arr.num_of_vars++;
 

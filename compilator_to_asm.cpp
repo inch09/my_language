@@ -1,21 +1,54 @@
-#include "lexical_analysis.cpp"
-#include "syntax_analysis.cpp"
-// в нашей оперативке процессора переменная лежит под тем же индексом что и в массиве переменных
-//--------------------------------------------------
-struct compilation_context{
-    variable_arr arr_of_var;
-    function_arr arr_of_func;
-    FILE* asm_file;
-};
-//--------------------------------------------------
-void from_ast_to_asm(node_t* node, compilation_context* context);
-void process_num_node(node_t* node, compilation_context* context);
-void process_var_node(node_t* node, compilation_context* context);
-void process_var_node(node_t* node, compilation_context* context);
-void process_var_node(node_t* node, compilation_context* context);
-type_of_node get_node_type(node_t* node);
-type_of_operation get_node_op_type(node_t* node);
-//--------------------------------------------------
+#include "lexical_analysis.h"
+#include "syntax_analysis.h"
+#include "compilator_to_asm.h"
+#include "tree_base_func.h"
+#include <string.h>
+#include <assert.h>
+//----------------------------------------------------------
+
+int main(){
+    FILE* viz_file = fopen("tree.txt", "w");
+    assert(viz_file); 
+
+    //char str[1000] = "int;1+(pow(1)(sin(3+1))-1)/2;";
+    char* str = create_str_buffer("my_lang_prog.txt");
+
+
+    lex_analysis_context context = {};
+    context.str = str;
+    context.pos = 0;
+    variable_arr var_arr = {};
+    function_arr func_arr = {};
+    var_arr.max_num_of_vars = 1;
+    func_arr.max_num_of_functions = 1;
+    variable* arr_var = (variable*) calloc(var_arr.max_num_of_vars, sizeof(variable));
+    assert(arr_var);
+    var_arr.arr = arr_var;
+    function* arr_func = (function*) calloc(func_arr.max_num_of_functions, sizeof(function));
+    assert(arr_func);
+    func_arr.arr = arr_func;
+    context.var_arr = var_arr;
+    context.func_arr = func_arr;
+
+
+    arr_of_tokens tokens = lexical_analyzis(&context);
+    //tree_viz(tokens.arr[0], viz_file);
+
+    arr_tokens_context arr_context = {.tokens = tokens, .ind_in_arr = 0};
+    node_t* root = get_general(&arr_context);
+
+    tree_viz(root, viz_file);
+
+    delete_tree(tokens.arr[0]);
+    delete_tree(root);
+    fclose(viz_file);
+
+    return 0;
+    return 0;
+}
+//----------------------------------------------------------
+
+
 void from_ast_to_asm(node_t* node, compilation_context* context){
     assert(node);
     assert(context);
@@ -23,7 +56,7 @@ void from_ast_to_asm(node_t* node, compilation_context* context){
     type_of_node type = get_node_type(node);
     if(type == NUM) process_num_node(node, context);  
     if(type == VAR) process_var_value_node(node, context);
-    if(type == FUNC) process_func_node(node, context);
+    //if(type == FUNC) process_func_node(node, context);
     if(type == OP) process_op_node(node, context);
 }
 //--------------------------------------------------
@@ -35,7 +68,7 @@ void process_num_node(node_t* node, compilation_context* context){
         return;
     }
 
-    fprintf(context->asm_file, "PUSH %d\n", node->val.num);
+    fprintf(context->asm_file, "PUSH %d\n", (int) node->val.num);
     return;
 }
 //--------------------------------------------------
@@ -57,9 +90,9 @@ void process_var_value_node(node_t* node, compilation_context* context){
         return;
     }
 
-    printf("PUSH %d\n", ind_of_var);
-    printf("POP AX\n");
-    printf("PSHM [AX]\n");
+    fprintf(context->asm_file, "PUSH %d\n", ind_of_var);
+    fprintf(context->asm_file, "POP AX\n");
+    fprintf(context->asm_file, "PSHM [AX]\n");
     // таким образом мы запушили значение нашей переменной в стек
 
 }
@@ -68,7 +101,7 @@ int find_var_in_arr_of_var(compilation_context* context, const char* var_name){
     assert(context);
     assert(var_name);
 
-    for(int i = 0; i < context->arr_of_var.num_of_vars; i++){
+    for(size_t i = 0; i < context->arr_of_var.num_of_vars; i++){
         if(strcmp(var_name, context->arr_of_var.arr[i].name) == 0){
             return i;
         }
@@ -92,17 +125,17 @@ void process_op_node(node_t* node, compilation_context* context){
         return;
     }
 
-    type_of_operation op_type = get_node_op_type(node, context);
+    type_of_operation op_type = get_node_op_type(node);
     if(op_type == CONNECT_NODE) process_connect_node(node, context);
     if(op_type == ASSIGN) process_assign_node(node, context);
-    if(op_type == IF) process_if_node(node, context);
+    //if(op_type == IF) process_if_node(node, context);
     if(op_type == DECLARATION) process_declaration_node(node, context);
-    if(op_type == ADD) process_add_node(node, context);
-    if(op_type == SUB) process_sub_node(node, context);
-    if(op_type == MUL) process_mul_node(node, context);
-    if(op_type == DIV) process_div_node(node, context);
-    if(op_type == WHILE) process_while_node(node, context);
-    if(op_type == CALL) process_call_node(node, context);
+    if(op_type == ADD) process_arithm_op_node(node, context);
+    if(op_type == SUB) process_arithm_op_node(node, context);
+    if(op_type == MUL) process_arithm_op_node(node, context);
+    if(op_type == DIV) process_arithm_op_node(node, context);
+    //if(op_type == WHILE) process_while_node(node, context);
+    //if(op_type == CALL) process_call_node(node, context);
 
     printf("unknow type of node\n");
     assert(0);
@@ -135,13 +168,110 @@ void process_assign_node(node_t* node, compilation_context* context){
         return;
     }
 
-    if(is_node_have_left(node)){
-
-    }
     if(is_node_have_right(node)) from_ast_to_asm(node->right, context);
+    else{
+        printf("assignment without value\n");
+        assert(0);
+        return;
+    } 
+
+    if(is_node_have_left(node)) assign_value_to_var(node->left, context);
+    else{
+        printf("assignment without var\n");
+        assert(0);
+        return;
+    } 
 
     return;
 }
+//--------------------------------------------------
+void process_declaration_node(node_t* node, compilation_context* context){
+    assert(node);
+    assert(context);
+
+
+    //тут пока без функций
+    if(get_node_type(node) != OP || get_node_op_type(node) != DECLARATION){
+        printf("error call process_declaration_node()");
+        assert(0);
+        return;
+    }
+
+    if(is_node_have_right(node)) from_ast_to_asm(node->right, context);
+    else{
+        printf("assignment without value\n");
+        assert(0);
+        return;
+    } 
+
+    if(is_node_have_left(node)) assign_value_to_var(node->left, context);
+    else{
+        printf("assignment without var\n");
+        assert(0);
+        return;
+    } 
+
+    return;
+}
+//--------------------------------------------------
+void assign_value_to_var(node_t* node, compilation_context* context){
+    assert(node);
+    assert(context);
+
+    char* var_name = node->val.var_name;
+    int  ind_of_var = find_var_in_arr_of_var(context, var_name);
+    if(ind_of_var < 0){
+        printf("variable %s not found\n", var_name);
+        assert(0);
+        return;
+    }
+
+    fprintf(context->asm_file, "PUSH %d\n", ind_of_var);
+    fprintf(context->asm_file, "POP AX\n");
+    fprintf(context->asm_file, "POPM [AX]\n");    
+    //здесь предполагается что в стек запушено значение для присваивания
+}
+//--------------------------------------------------
+void process_arithm_op_node(node_t* node, compilation_context* context){
+    assert(node);
+    assert(context);
+
+    if(get_node_type(node) != OP){
+        printf("error call process_arithm_op_node()");
+        assert(0);
+        return;
+    }
+
+    const char* op_name = NULL;
+
+    if(get_node_op_type(node) == ADD) op_name = "ADD";
+    else if(get_node_op_type(node) == SUB) op_name = "SUB";
+    else if(get_node_op_type(node) == MUL) op_name = "MUL";
+    else if(get_node_op_type(node) == DIV) op_name = "DIV";
+    else{
+        printf("unknown type of arithm op\n");
+        assert(0);
+        return;
+    }
+    
+
+    if(is_node_have_left(node)) from_ast_to_asm(node->left, context);
+    else{
+        printf("ARITHM_OP node have not left child\n");
+        assert(0);
+    }
+
+    if(is_node_have_right(node)) from_ast_to_asm(node->right, context);
+    else{
+        printf("ARITHM_OP have not right child\n");
+        assert(0);
+    }
+
+    fprintf(context->asm_file, "%s\n", op_name);
+
+    return;
+}
+
 //--------------------------------------------------
 type_of_node get_node_type(node_t* node){
     assert(node);

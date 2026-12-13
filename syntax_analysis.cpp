@@ -1,81 +1,51 @@
+#include "syntax_analysis.h"
+#include "lexical_analysis.h"
+#include "tree_base_func.h"
+#include "dsl.h"
+#include <assert.h>
+// //----------------------------------------------------------
 
-#include "lexical_analysis.cpp"
+// int main(){
+//     FILE* viz_file = fopen("tree.txt", "w");
+//     assert(viz_file); 
 
-#define GETTYPE(context) get_current_node_type(context)
-#define GETOPTYPE(context) get_current_oper_type(context)
+//     //char str[1000] = "int;1+(pow(1)(sin(3+1))-1)/2;";
+//     char* str = create_str_buffer("my_lang_prog.txt");
+
+
+//     lex_analysis_context context = {};
+//     context.str = str;
+//     context.pos = 0;
+//     variable_arr var_arr = {};
+//     function_arr func_arr = {};
+//     var_arr.max_num_of_vars = 1;
+//     func_arr.max_num_of_functions = 1;
+//     variable* arr_var = (variable*) calloc(var_arr.max_num_of_vars, sizeof(variable));
+//     assert(arr_var);
+//     var_arr.arr = arr_var;
+//     function* arr_func = (function*) calloc(func_arr.max_num_of_functions, sizeof(function));
+//     assert(arr_func);
+//     func_arr.arr = arr_func;
+//     context.var_arr = var_arr;
+//     context.func_arr = func_arr;
+
+
+//     arr_of_tokens tokens = lexical_analyzis(&context);
+//     //tree_viz(tokens.arr[0], viz_file);
+
+//     arr_tokens_context arr_context = {.tokens = tokens, .ind_in_arr = 0};
+//     node_t* root = get_general(&arr_context);
+
+//     tree_viz(root, viz_file);
+
+//     delete_tree(tokens.arr[0]);
+//     delete_tree(root);
+//     fclose(viz_file);
+
+//     return 0;
+//     return 0;
+// }
 //----------------------------------------------------------
-struct arr_tokens_context{
-    arr_of_tokens tokens;
-    int ind_in_arr;
-};
-
-struct
-//const char* IF_word = "if"; // подумать может что-то из дурака там много если
-//const char* ASSIGNMENT_word = "="; //
-//const char* SEPARATOR_word = ";"; //будет ХОЙ
-//----------------------------------------------------------
-//const char* arr_func[] = {"+", "-", "*", "/", "pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
-//const char* arr_unary_func[] = {"sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
-//const char* arr_binary_func[] = {"+", "-", "*", "/", "pow", "log"};
-node_t* get_general(arr_tokens_context* context);
-node_t* get_add(arr_tokens_context* context);
-node_t* get_mul(arr_tokens_context* context);
-node_t* get_prior(arr_tokens_context* context);
-node_t* get_num(arr_tokens_context* context);
-node_t* get_var(arr_tokens_context* context);
-node_t* get_op(arr_tokens_context* context);
-node_t* get_if(arr_tokens_context* context);
-node_t* get_assign(arr_tokens_context* context);
-node_t* get_declaration_var(arr_tokens_context* context);
-node_t* get_declaration_func(arr_tokens_context* context);
-node_t* get_while(arr_tokens_context* context);
-node_t* get_call(arr_tokens_context* context);
-node_t* syntax_error(const char* err_description);
-//----------------------------------------------------------
-type_of_node get_current_node_type(arr_tokens_context* context);
-type_of_operation get_current_oper_type(arr_tokens_context* context);
-//----------------------------------------------------------
-
-int main(){
-    FILE* viz_file = fopen("tree.txt", "w");
-    assert(viz_file); 
-
-    //char str[1000] = "int;1+(pow(1)(sin(3+1))-1)/2;";
-    char* str = create_str_buffer("my_lang_prog.txt");
-
-
-    lex_analysis_context context = {};
-    context.str = str;
-    context.pos = 0;
-    variable_arr var_arr = {};
-    function_arr func_arr = {};
-    var_arr.max_num_of_vars = 1;
-    func_arr.max_num_of_functions = 1;
-    variable* arr_var = (variable*) calloc(var_arr.max_num_of_vars, sizeof(variable));
-    assert(arr_var);
-    var_arr.arr = arr_var;
-    function* arr_func = (function*) calloc(func_arr.max_num_of_functions, sizeof(function));
-    assert(arr_func);
-    func_arr.arr = arr_func;
-    context.var_arr = var_arr;
-    context.func_arr = func_arr;
-
-
-    arr_of_tokens tokens = lexical_analyzis(&context);
-    //tree_viz(tokens.arr[0], viz_file);
-
-    arr_tokens_context arr_context = {.tokens = tokens, .ind_in_arr = 0};
-    node_t* root = get_general(&arr_context);
-
-    tree_viz(root, viz_file);
-
-    delete_tree(tokens.arr[0]);
-    delete_tree(root);
-    fclose(viz_file);
-
-    return 0;
-    return 0;
-}
 //-----------------------------------------------------------
 node_t* get_general(arr_tokens_context* context){
     assert(context);
@@ -218,7 +188,7 @@ node_t* get_if(arr_tokens_context* context){
     assert(context);
 
     if(GETOPTYPE(context) != IF) return syntax_error("error call get_if()");
-    printf("<%d, %d>\n", context->ind_in_arr, context->tokens.count_tokens);
+    printf("<%d, %zu>\n", context->ind_in_arr, context->tokens.count_tokens);
 
 
     node_t* if_node = _OP(IF);
@@ -256,7 +226,7 @@ node_t* get_if(arr_tokens_context* context){
         current_connect_node = new_connect_node;   
     }
 
-    printf("<%d, %d>\n", context->ind_in_arr, context->tokens.count_tokens);
+    printf("<%d, %zu>\n", context->ind_in_arr, context->tokens.count_tokens);
     if(GETTYPE(context) != OP || GETOPTYPE(context) != CLBRACE) return syntax_error("forget close brace in argument if");
     context->ind_in_arr++;
 
