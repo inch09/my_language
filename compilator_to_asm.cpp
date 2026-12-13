@@ -1,5 +1,6 @@
 #include "lexical_analysis.cpp"
 #include "syntax_analysis.cpp"
+// в нашей оперативке процессора переменная лежит под тем же индексом что и в массиве переменных
 //--------------------------------------------------
 struct compilation_context{
     variable_arr arr_of_var;
@@ -47,8 +48,19 @@ void process_var_value_node(node_t* node, compilation_context* context){
         return;
     }
 
+    char* var_name = node->val.var_name;
 
+    int  ind_of_var = find_var_in_arr_of_var(context, var_name);
+    if(ind_of_var < 0){
+        printf("variable %s not found\n", var_name);
+        assert(0);
+        return;
+    }
 
+    printf("PUSH %d\n", ind_of_var);
+    printf("POP AX\n");
+    printf("PSHM [AX]\n");
+    // таким образом мы запушили значение нашей переменной в стек
 
 }
 //--------------------------------------------------
@@ -56,6 +68,13 @@ int find_var_in_arr_of_var(compilation_context* context, const char* var_name){
     assert(context);
     assert(var_name);
 
+    for(int i = 0; i < context->arr_of_var.num_of_vars; i++){
+        if(strcmp(var_name, context->arr_of_var.arr[i].name) == 0){
+            return i;
+        }
+    }
+    
+    return -1;
 }
 // //--------------------------------------------------
 // void process_func_node(compilation_context* context){
