@@ -80,25 +80,10 @@ int syntax_err(lex_analysis_context* context);
 //-----------------------------------------------------
 void add_new_var(lex_analysis_context* context, char* var_name);
 void add_new_func(lex_analysis_context* context, char* func_name);
-// int main(){
-//     FILE* viz_file = fopen("tree.txt", "w");
-//     assert(viz_file); 
+//-----------------------------------------------------
+bool is_there_var_in_var_arr(lex_analysis_context* context, const char* var_name);
+bool is_there_func_in_func_arr(lex_analysis_context* context, const char* func_name);
 
-//     //char str[1000] = "int;1+(pow(1)(sin(3+1))-1)/2;";
-//     char* str = create_str_buffer("my_lang_prog.txt");
-
-
-//     lex_analysis_context context = {};
-//     context.str = str;
-
-//     arr_of_tokens tokens = lexical_analyzis(&context, &arr_of_var);
-//     tree_viz(tokens.arr[0], viz_file, &arr_of_var);
-
-//     delete_tree(tokens.arr[0]);
-//     fclose(viz_file);
-
-//     return 0;
-// }
 //-----------------------------------------------------
 arr_of_tokens lexical_analyzis(lex_analysis_context* context){
     assert(context);
@@ -223,7 +208,15 @@ char* get_func_name(lex_analysis_context* context){
 //-----------------------------------------------------
 node_t* get_function(lex_analysis_context* context){
     assert(context);
-    return _FUNC(get_func_name(context));
+   
+    char* func_name = get_func_name(context); 
+    if(!is_there_func_in_func_arr(context, func_name)){
+        printf("function %s was not declared\n", func_name);
+        free(func_name);
+        assert(0);
+        return NULL;
+    }
+    return _FUNC(func_name);
 }
 //-----------------------------------------------------
 bool is_oper(lex_analysis_context* context){
@@ -380,7 +373,15 @@ char* get_variable_name(lex_analysis_context* context){
 //-----------------------------------------------------
 node_t* get_variable(lex_analysis_context* context){
     assert(context);
-    return _VAR(get_variable_name(context));
+
+    char* var_name = get_variable_name(context); 
+    if(!is_there_var_in_var_arr(context, var_name)){
+        printf("variable %s was not declared\n", var_name);
+        free(var_name);
+        assert(0);
+        return NULL;
+    }
+    return _VAR(var_name);
 }
 
 //-----------------------------------------------------
@@ -508,7 +509,8 @@ void add_new_var(lex_analysis_context* context, char* var_name){
 
     for(size_t i = 0; i < context->var_arr.num_of_vars; i++){
         if(strcmp(var_name, context->var_arr.arr[i].name) == 0){
-            printf("such a variable already exists\n");
+            printf("the variable %s has already been declared\n", var_name);
+            free(var_name);
             assert(0);
             return;
         }
@@ -537,7 +539,8 @@ void add_new_func(lex_analysis_context* context, char* func_name){
 
     for(size_t i = 0; i < context->func_arr.num_of_functions; i++){
         if(strcmp(func_name, context->func_arr.arr[i].name) == 0){
-            printf("such a variable already exists\n");
+            printf("the function %s has already been declared\n", func_name);
+            free(func_name);
             assert(0);
             return;
         }
@@ -555,6 +558,36 @@ void add_new_func(lex_analysis_context* context, char* func_name){
     context->func_arr.num_of_functions++;
 
     return;
+}
+//-----------------------------------------------------------
+bool is_there_var_in_var_arr(lex_analysis_context* context, const char* var_name){
+    assert(context);
+    assert(var_name);
+
+    bool is_there = false;
+    for(size_t i = 0; i < context->var_arr.num_of_vars; i++){
+        if(strcmp(var_name, context->var_arr.arr[i].name) == 0){
+            is_there = true;
+            break;
+        }
+    }
+
+    return is_there;
+}
+//-----------------------------------------------------------
+bool is_there_func_in_func_arr(lex_analysis_context* context, const char* func_name){
+    assert(context);
+    assert(func_name);
+
+    bool is_there = false;
+    for(size_t i = 0; i < context->func_arr.num_of_functions; i++){
+        if(strcmp(func_name, context->func_arr.arr[i].name) == 0){
+            is_there = true;
+            break;
+        }
+    }
+
+    return is_there;
 }
 //-----------------------------------------------------------
 int syntax_err(lex_analysis_context* context){
