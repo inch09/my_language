@@ -9,6 +9,8 @@ struct compilation_context{
     variable_arr arr_of_var;
     function_arr arr_of_func;
     FILE* asm_file;
+    size_t count_of_if;
+    size_t count_of_while;
 };
 //--------------------------------------------------
 void from_ast_to_asm(node_t* node, compilation_context* context);
@@ -19,6 +21,7 @@ void process_var_value_node(node_t* node, compilation_context* context);
 //--------------------------------------------------
 void process_connect_node(node_t* node, compilation_context* context);
 void process_assign_node(node_t* node, compilation_context* context);
+void process_if_node(node_t* node, compilation_context* context);
 void process_declaration_node(node_t* node, compilation_context* context);
 void process_arithm_op_node(node_t* node, compilation_context* context);
 //--------------------------------------------------

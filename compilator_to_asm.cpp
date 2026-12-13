@@ -40,7 +40,8 @@ int main(){
     FILE* asm_file = fopen("asm_file.txt", "w");
     assert(asm_file);
     
-    compilation_context comp_context = {.arr_of_var = context.var_arr, .arr_of_func = context.func_arr, .asm_file = asm_file};
+    compilation_context comp_context = {.arr_of_var = context.var_arr, .arr_of_func = context.func_arr,
+                                        .asm_file = asm_file, .count_of_if = 0, .count_of_while = 0};
     from_ast_to_asm(root, &comp_context);
 
 
@@ -133,7 +134,7 @@ void process_op_node(node_t* node, compilation_context* context){
     type_of_operation op_type = get_node_op_type(node);
     if(op_type == CONNECT_NODE) process_connect_node(node, context);
     else if(op_type == ASSIGN) process_assign_node(node, context);
-    //if(op_type == IF) process_if_node(node, context);
+    else if(op_type == IF) process_if_node(node, context);
     else if(op_type == DECLARATION) process_declaration_node(node, context);
     else if(op_type == ADD) process_arithm_op_node(node, context);
     else if(op_type == SUB) process_arithm_op_node(node, context);
@@ -189,6 +190,40 @@ void process_assign_node(node_t* node, compilation_context* context){
         return;
     } 
 
+    return;
+}
+//--------------------------------------------------
+void process_if_node(node_t* node, compilation_context* context){
+    assert(node);
+    assert(context);
+
+    if(get_node_type(node) != OP || get_node_op_type(node) != IF){
+        printf("error call process_if_node()");
+        assert(0);
+        return;
+    }
+
+
+    if(is_node_have_left(node)) from_ast_to_asm(node->left, context);
+    else{
+        printf("assignment without value\n");
+        assert(0);
+        return;
+    } 
+
+    size_t count_of_if = context->count_of_if;
+    fprintf(context->asm_file, "PUSH 0\n");
+    fprintf(context->asm_file, "JE end_of_if_%zu\n", count_of_if);
+
+    if(is_node_have_right(node)) from_ast_to_asm(node->right, context);
+    else{
+        printf("assignment without var\n");
+        assert(0);
+        return;
+    } 
+    
+    fprintf(context->asm_file, ":end_of_if_%zu\n", count_of_if);
+    context->count_of_if++;
     return;
 }
 //--------------------------------------------------
