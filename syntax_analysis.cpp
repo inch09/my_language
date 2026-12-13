@@ -8,6 +8,8 @@ struct arr_tokens_context{
     arr_of_tokens tokens;
     int ind_in_arr;
 };
+
+struct
 //const char* IF_word = "if"; // подумать может что-то из дурака там много если
 //const char* ASSIGNMENT_word = "="; //
 //const char* SEPARATOR_word = ";"; //будет ХОЙ
@@ -68,6 +70,7 @@ int main(){
     tree_viz(root, viz_file);
 
     delete_tree(tokens.arr[0]);
+    delete_tree(root);
     fclose(viz_file);
 
     return 0;

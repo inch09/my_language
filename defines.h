@@ -43,6 +43,7 @@ enum type_of_operation{
 struct variable{
     char* name;
     double value;
+    size_t ind_in_ram;
 };
 //-----------------------------------------------------------------
 struct function{

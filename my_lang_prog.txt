@@ -9,7 +9,6 @@ intf func3(){
 
 }
 intf func4(){
-
 }
 int a = 1;
 int b = 2;
