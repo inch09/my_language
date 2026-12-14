@@ -22,7 +22,11 @@ void process_var_value_node(node_t* node, compilation_context* context);
 void process_connect_node(node_t* node, compilation_context* context);
 void process_assign_node(node_t* node, compilation_context* context);
 void process_if_node(node_t* node, compilation_context* context);
+//--------------------------------------------------
 void process_declaration_node(node_t* node, compilation_context* context);
+void process_declaration_var(node_t* node, compilation_context* context);
+void process_declaration_func(node_t* node, compilation_context* context);
+//--------------------------------------------------
 void process_arithm_op_node(node_t* node, compilation_context* context);
 void process_while_node(node_t* node, compilation_context* context);
 void process_break_node(node_t* node, compilation_context* context);

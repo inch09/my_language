@@ -314,7 +314,7 @@ node_t* get_declaration_func(arr_tokens_context* context){
     link_nodes(func_node, global_connect_node, NULL);
     node_t* current_connect_node = global_connect_node;
 
-    while((GETTYPE(context) == OP && GETOPTYPE(context) != CLBRACE)){
+    while((GETTYPE(context) != OP || GETOPTYPE(context) != CLBRACE)){
         node_t* node = NULL;
         node_t* new_connect_node = _OP(CONNECT_NODE);
         if(GETTYPE(context) == OP && GETOPTYPE(context) == DECLARATION){

@@ -242,7 +242,28 @@ void process_declaration_node(node_t* node, compilation_context* context){
         return;
     }
 
-    node_t* assign_node = node->left;
+    node_t* next_node = node->left;
+    if(get_node_type(next_node) == OP && get_node_op_type(next_node) == ASSIGN) process_declaration_var(next_node, context);
+    else if(get_node_type(next_node) == FUNC) process_declaration_func(next_node, context);
+    else{
+        printf("unknown type of declaration\n");
+        assert(0);
+        return;
+    }
+}
+//--------------------------------------------------
+void process_declaration_var(node_t* node, compilation_context* context){
+    assert(node);
+    assert(context);
+
+
+    if(get_node_type(node) != OP || get_node_op_type(node) != ASSIGN){
+        printf("error call process_declaration_var()");
+        assert(0);
+        return;
+    }
+
+    node_t* assign_node = node;
 
     if(is_node_have_right(assign_node)) from_ast_to_asm(assign_node->right, context);
     else{
@@ -258,6 +279,32 @@ void process_declaration_node(node_t* node, compilation_context* context){
         return;
     } 
 
+    return;
+}
+//--------------------------------------------------
+void process_declaration_func(node_t* node, compilation_context* context){
+    assert(node);
+    assert(context);
+
+
+    if(get_node_type(node) != FUNC){
+        printf("error call process_declaration_func()");
+        assert(0);
+        return;
+    }
+
+    node_t* func_node = node;
+
+    fprintf(context->asm_file, ":%s\n", node->val.func_name);
+
+    if(is_node_have_left(func_node)) from_ast_to_asm(func_node->left, context);
+    else{
+        printf("problem with body of function %s\n", node->val.func_name);
+        assert(0);
+        return;
+    }
+    //тут потом будет обработка параметров
+    fprintf(context->asm_file, "RET\n\n");
     return;
 }
 //--------------------------------------------------
