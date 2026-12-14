@@ -40,7 +40,8 @@ enum type_of_operation{
     CLBRACE = 13, //закрыв фигурная скобка
     WHILE = 14,
     BREAK = 15,
-    CALL = 16
+    CONTINUE = 16,
+    CALL = 17
 };
 //-----------------------------------------------------------------
 struct variable{

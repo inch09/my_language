@@ -177,6 +177,7 @@ node_t* get_op(arr_tokens_context* context){
     }
     if(GETOPTYPE(context) == WHILE) return get_while(context);
     if(GETOPTYPE(context) == BREAK) return get_break(context);
+    if(GETOPTYPE(context) == CONTINUE) return get_continue(context);
     if(GETOPTYPE(context) == CALL) return get_call(context);
 
 
@@ -387,8 +388,18 @@ node_t* get_break(arr_tokens_context* context){
     if(GETTYPE(context) != OP || GETOPTYPE(context) != SEPAR) return syntax_error("forget separation symbol after break");
     context->ind_in_arr++;
 
-    //здесь будет линковка с параметрами
     return break_node;
+}
+//-----------------------------------------------------------
+node_t* get_continue(arr_tokens_context* context){
+    assert(context);
+    if(GETTYPE(context) != OP || GETOPTYPE(context) != CONTINUE) return syntax_error("error call get_continue()");
+    node_t* continue_node =  _OP(CONTINUE);
+    context->ind_in_arr++;
+    if(GETTYPE(context) != OP || GETOPTYPE(context) != SEPAR) return syntax_error("forget separation symbol after continue");
+    context->ind_in_arr++;
+
+    return continue_node;
 }
 //-----------------------------------------------------------
 node_t* get_call(arr_tokens_context* context){

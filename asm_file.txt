@@ -62,6 +62,6 @@ PUSH 0
 POP AX
 POPM [AX]
 :end_of_if_1
-JMP end_of_while_0
+JMP start_of_while_0
 JMP start_of_while_0
 :end_of_while_0

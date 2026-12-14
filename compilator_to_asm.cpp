@@ -142,6 +142,7 @@ void process_op_node(node_t* node, compilation_context* context){
     else if(op_type == DIV) process_arithm_op_node(node, context);
     else if(op_type == WHILE) process_while_node(node, context);
     else if(op_type == BREAK) process_break_node(node, context);
+    else if(op_type == CONTINUE) process_continue_node(node, context);
     //if(op_type == CALL) process_call_node(node, context);
     else{
         printf("unknow type of node\n");
@@ -368,6 +369,19 @@ void process_break_node(node_t* node, compilation_context* context){
     }
 
     fprintf(context->asm_file, "JMP end_of_while_%zu\n", context->count_of_while - 1);
+}
+//--------------------------------------------------
+void process_continue_node(node_t* node, compilation_context* context){
+    assert(node);
+    assert(context);
+
+    if(get_node_type(node) != OP || get_node_op_type(node) != CONTINUE){
+        printf("error call process_continue_node()");
+        assert(0);
+        return;
+    }
+
+    fprintf(context->asm_file, "JMP start_of_while_%zu\n", context->count_of_while - 1);
 }
 //--------------------------------------------------
 type_of_node get_node_type(node_t* node){
