@@ -249,6 +249,12 @@ void create_op_node_viz(node_t* node, FILE* viz_file){
     case DECLARATION:
         strcpy(oper_name, "int");
         break;
+    case CALL:
+        strcpy(oper_name, "call");
+        break;       
+    case RETURN:
+        strcpy(oper_name, "return");
+        break;       
     case ADD:
         strcpy(oper_name, "+");
         break;  
@@ -276,9 +282,6 @@ void create_op_node_viz(node_t* node, FILE* viz_file){
     case CONTINUE:
         strcpy(oper_name, "continue");
         break;
-    case CALL:
-        strcpy(oper_name, "call");
-        break;        
     default:
         printf("Invalid type of operatiom\n");
         break;

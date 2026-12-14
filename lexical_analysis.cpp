@@ -15,6 +15,8 @@ const char* ASSIGNMENT_word = "="; //
 const char* SEPARATOR_word = ";"; //будет ХОЙ
 const char* DECLARATION_VAR_word = "int"; //что-нибудь тоже из сектора
 const char* DECLARATION_FUNC_word = "intf"; //что-нибудь тоже из сектора
+const char* CALL_word = "call";
+const char* RETURN_word = "return";
 const char* ADD_word = "+";
 const char* SUB_word = "-";
 const char* MUL_word = "*";
@@ -24,7 +26,6 @@ const char* close_brace = "}"; //фигурная скобка
 const char* WHILE_word = "while"; 
 const char* BREAK_word = "break";
 const char* CONTINUE_word = "continue";  
-const char* CALL_word = "call";
 //-----------------------------------------------------
 const char* arr_func[] = {"pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
 // const char* arr_unary_func[] = {"sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
@@ -178,6 +179,8 @@ bool is_oper(lex_analysis_context* context){
     if(is_next_word_like_this(context, SEPARATOR_word)) is_oper = true;
     if(is_next_word_like_this(context, DECLARATION_VAR_word)) is_oper = true;
     if(is_next_word_like_this(context, DECLARATION_FUNC_word)) is_oper = true;
+    if(is_next_word_like_this(context, CALL_word)) is_oper = true;
+    if(is_next_word_like_this(context, RETURN_word)) is_oper = true;
     if(is_next_word_like_this(context, ADD_word)) is_oper = true;
     if(is_next_word_like_this(context, SUB_word)) is_oper = true;
     if(is_next_word_like_this(context, MUL_word)) is_oper = true;
@@ -187,7 +190,6 @@ bool is_oper(lex_analysis_context* context){
     if(is_next_word_like_this(context, WHILE_word)) is_oper = true;
     if(is_next_word_like_this(context, BREAK_word)) is_oper = true;
     if(is_next_word_like_this(context, CONTINUE_word)) is_oper = true;
-    if(is_next_word_like_this(context, CALL_word)) is_oper = true;
 
     context->pos = start_pos;
     printf("is oper = %d\n", is_oper);
@@ -211,6 +213,8 @@ node_t* get_oper(lex_analysis_context* context){
         context->pos = start_pos;
         return get_decl_func(context);
     }
+    if(is_next_word_like_this(context, CALL_word)) return _OP(CALL);
+    if(is_next_word_like_this(context, RETURN_word)) return _OP(RETURN);
     if(is_next_word_like_this(context, ADD_word)) return _OP(ADD);
     if(is_next_word_like_this(context, SUB_word)) return _OP(SUB);
     if(is_next_word_like_this(context, MUL_word)) return _OP(MUL);
@@ -220,7 +224,6 @@ node_t* get_oper(lex_analysis_context* context){
     if(is_next_word_like_this(context, WHILE_word)) return _OP(WHILE);
     if(is_next_word_like_this(context, BREAK_word)) return _OP(BREAK);
     if(is_next_word_like_this(context, CONTINUE_word)) return _OP(CONTINUE);
-    if(is_next_word_like_this(context, CALL_word)) return _OP(CALL);
 
     return NULL;
 }

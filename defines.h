@@ -32,16 +32,17 @@ enum type_of_operation{
     CLBRACKET = 5, //закр скобочка
     SEPAR = 6,
     DECLARATION = 7,
-    ADD = 8,
-    SUB = 9,
-    MUL = 10,
-    DIV = 11,
-    OPBRACE = 12, //открыв фигурная скобка
-    CLBRACE = 13, //закрыв фигурная скобка
-    WHILE = 14,
-    BREAK = 15,
-    CONTINUE = 16,
-    CALL = 17
+    CALL = 8,
+    RETURN = 9,
+    ADD = 10,
+    SUB = 11,
+    MUL = 12,
+    DIV = 13,
+    OPBRACE = 14, //открыв фигурная скобка
+    CLBRACE = 15, //закрыв фигурная скобка
+    WHILE = 16,
+    BREAK = 17,
+    CONTINUE = 18,
 };
 //-----------------------------------------------------------------
 struct variable{

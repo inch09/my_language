@@ -1,16 +1,17 @@
-general ::= {op without contine and break}+
+general ::= {op \{continue, break, return}}+
 add ::= mul {['+''-']mul}* //expression rename 
 mul ::= prior {['*''/']prior}* 
 prior ::= '('add')' | var | num
 num ::= ['0'-'9']+
 var ::= ['a'-'z']+
 func ::= ['a'-'z''A'-'Z']{['a'-'z''A'-'Z''0'-'9']*}
-op ::= if | assign | declaration_var | declaration_func | call | break | continue | while;
+op ::= if | assign | declaration_var | declaration_func | call | return | break | continue | while;
 assign ::= var '=' add | call';'
 if ::= "if"'(' add ')''{' {op | func}+}'
 declaration_var ::= "int" var '=' add | call';'
 declaration_func ::= "intf" func'('')''{' {op without declaration_func}* '}';
 call ::= "call" func'('')'
+return ::= "return" add ';'
 break ::= "break"';'
 continue ::= "continue"';'
 while ::= "while"'(' add ')''{' {op | func}+'}'  

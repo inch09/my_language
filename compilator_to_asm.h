@@ -26,6 +26,10 @@ void process_if_node(node_t* node, compilation_context* context);
 void process_declaration_node(node_t* node, compilation_context* context);
 void process_declaration_var(node_t* node, compilation_context* context);
 void process_declaration_func(node_t* node, compilation_context* context);
+void process_call_node(node_t* node, compilation_context* context);
+void process_return_node(node_t* node, compilation_context* context);
+node_t* find_return_function(node_t* node);
+int find_func_in_arr_of_func(compilation_context* context, const char* func_name);
 //--------------------------------------------------
 void process_arithm_op_node(node_t* node, compilation_context* context);
 void process_while_node(node_t* node, compilation_context* context);

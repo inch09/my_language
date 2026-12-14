@@ -175,10 +175,11 @@ node_t* get_op(arr_tokens_context* context){
         }
         else return syntax_error("unknown type_of_declaration");
     }
+    if(GETOPTYPE(context) == CALL) return get_call(context);
+    if(GETOPTYPE(context) == RETURN) return get_return(context);
     if(GETOPTYPE(context) == WHILE) return get_while(context);
     if(GETOPTYPE(context) == BREAK) return get_break(context);
     if(GETOPTYPE(context) == CONTINUE) return get_continue(context);
-    if(GETOPTYPE(context) == CALL) return get_call(context);
 
 
     if(GETOPTYPE(context) == CLBRACE) printf("<%d>\n", context->ind_in_arr);
@@ -333,6 +334,41 @@ node_t* get_declaration_func(arr_tokens_context* context){
     return declaration_node;
 }
 //-----------------------------------------------------------
+node_t* get_call(arr_tokens_context* context){
+    assert(context);
+    if(GETTYPE(context) != OP || GETOPTYPE(context) != CALL) return syntax_error("error call get_call()");
+    node_t* call_node =  _OP(CALL);
+    context->ind_in_arr++;
+
+    node_t* func_node =  _FUNC(context->tokens.arr[context->ind_in_arr]->val.func_name);
+    context->ind_in_arr++;
+    link_nodes(call_node, func_node, NULL);
+
+    if(GETTYPE(context) != OP || GETOPTYPE(context) != OPBRACKET) return syntax_error("forget open bracket in function call");
+    context->ind_in_arr++;
+    if(GETTYPE(context) != OP || GETOPTYPE(context) != CLBRACKET) return syntax_error("forget close bracket in function call");
+    context->ind_in_arr++;
+
+    //здесь будет линковка с параметрами
+    return call_node;
+}
+//-----------------------------------------------------------
+node_t* get_return(arr_tokens_context* context){
+    assert(context);
+    if(GETTYPE(context) != OP || GETOPTYPE(context) != RETURN) return syntax_error("error call get_return()");
+    node_t* return_node =  _OP(RETURN);
+    context->ind_in_arr++;
+
+    node_t* arg_of_return =  get_add(context);
+    
+    if(GETTYPE(context) != OP || GETOPTYPE(context) != SEPAR) return syntax_error("forget separation symbol after return");
+    context->ind_in_arr++;
+
+    link_nodes(return_node, arg_of_return, NULL);
+    //здесь будет линковка с параметрами
+    return return_node;
+}
+//-----------------------------------------------------------
 node_t* get_while(arr_tokens_context* context){
     assert(context);
 
@@ -401,25 +437,7 @@ node_t* get_continue(arr_tokens_context* context){
 
     return continue_node;
 }
-//-----------------------------------------------------------
-node_t* get_call(arr_tokens_context* context){
-    assert(context);
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != CALL) return syntax_error("error call get_call()");
-    node_t* call_node =  _OP(CALL);
-    context->ind_in_arr++;
 
-    node_t* func_node =  _FUNC(context->tokens.arr[context->ind_in_arr]->val.func_name);
-    context->ind_in_arr++;
-    link_nodes(call_node, func_node, NULL);
-
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != OPBRACKET) return syntax_error("forget open bracket in function call");
-    context->ind_in_arr++;
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != CLBRACKET) return syntax_error("forget close bracket in function call");
-    context->ind_in_arr++;
-
-    //здесь будет линковка с параметрами
-    return call_node;
-}
 //-----------------------------------------------------------
 type_of_node get_current_node_type(arr_tokens_context* context){
     assert(context);

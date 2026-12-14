@@ -97,7 +97,7 @@ void process_var_value_node(node_t* node, compilation_context* context){
     }
 
     fprintf(context->asm_file, "PUSH %d\n", ind_of_var);
-    fprintf(context->asm_file, "POP AX\n");
+    fprintf(context->asm_file, "POPR AX\n");
     fprintf(context->asm_file, "PSHM [AX]\n");
     // таким образом мы запушили значение нашей переменной в стек
 
@@ -136,6 +136,8 @@ void process_op_node(node_t* node, compilation_context* context){
     else if(op_type == ASSIGN) process_assign_node(node, context);
     else if(op_type == IF) process_if_node(node, context);
     else if(op_type == DECLARATION) process_declaration_node(node, context);
+    else if(op_type == CALL) process_call_node(node, context);
+    else if(op_type == RETURN) process_return_node(node, context);
     else if(op_type == ADD) process_arithm_op_node(node, context);
     else if(op_type == SUB) process_arithm_op_node(node, context);
     else if(op_type == MUL) process_arithm_op_node(node, context);
@@ -143,7 +145,6 @@ void process_op_node(node_t* node, compilation_context* context){
     else if(op_type == WHILE) process_while_node(node, context);
     else if(op_type == BREAK) process_break_node(node, context);
     else if(op_type == CONTINUE) process_continue_node(node, context);
-    //if(op_type == CALL) process_call_node(node, context);
     else{
         printf("unknow type of node\n");
         assert(0);
@@ -308,6 +309,96 @@ void process_declaration_func(node_t* node, compilation_context* context){
     return;
 }
 //--------------------------------------------------
+void process_call_node(node_t* node, compilation_context* context){
+    assert(node);
+    assert(context);
+
+
+    if(get_node_type(node) != OP || get_node_op_type(node) != CALL){
+        printf("error call process_cal_node()\n");
+        assert(0);
+        return;
+    }
+
+    if(get_node_type(node->left) != FUNC){
+        printf("call of function without name\n");
+        assert(0);
+        return;
+    }
+
+    node_t* func_node = node->left;
+    char* func_name = func_node->val.func_name;
+
+    int  ind_of_func = find_func_in_arr_of_func(context, func_name);
+    if(ind_of_func < 0){
+        printf("function %s not found\n", func_name);
+        assert(0);
+        return;
+    }
+
+    fprintf(context->asm_file, "CALL %s\n", func_name);
+    fprintf(context->asm_file, "PSHR BX\n"); // пушим значение возвращаемое функцией в стек
+    //тут потом будет вызов с параметрфми!!!!!!!!!!!!!!!!!!!!!!!!!
+    return;
+}
+//--------------------------------------------------
+void process_return_node(node_t* node, compilation_context* context){
+    assert(node);
+    assert(context);
+
+
+    if(get_node_type(node) != OP || get_node_op_type(node) != RETURN){
+        printf("error call process_return_node()\n");
+        assert(0);
+        return;
+    }
+
+    if(!is_node_have_left(node)){
+        printf("function can not have empty return");
+        assert(0);
+        return;
+    }
+
+    node_t* return_func = find_return_function(node);
+    if(return_func == NULL){
+        printf("call operator RETURN out-of-body functions\n");
+        assert(0);
+        return;
+    } 
+
+    from_ast_to_asm(node->left, context);
+    fprintf(context->asm_file, "POPR BX\n"); //возвращаем значение в BX
+    fprintf(context->asm_file, "RET\n");
+
+    //тут потом будет вызов с параметрфми!!!!!!!!!!!!!!!!!!!!!!!!!
+    return;
+}
+//--------------------------------------------------
+node_t* find_return_function(node_t* node){
+    assert(node);
+
+    node_t* current_node = node;
+    while(is_node_have_parent(current_node)){
+        if(get_node_type(current_node) == FUNC) return current_node;
+        current_node = current_node->parent;
+    }   
+
+    return NULL;
+}
+//--------------------------------------------------
+int find_func_in_arr_of_func(compilation_context* context, const char* func_name){
+    assert(context);
+    assert(func_name);
+
+    for(size_t i = 0; i < context->arr_of_func.num_of_functions; i++){
+        if(strcmp(func_name, context->arr_of_func.arr[i].name) == 0){
+            return i;
+        }
+    }
+    
+    return -1;
+}
+//--------------------------------------------------
 void assign_value_to_var(node_t* node, compilation_context* context){
     assert(node);
     assert(context);
@@ -321,7 +412,7 @@ void assign_value_to_var(node_t* node, compilation_context* context){
     }
 
     fprintf(context->asm_file, "PUSH %d\n", ind_of_var);
-    fprintf(context->asm_file, "POP AX\n");
+    fprintf(context->asm_file, "POPR AX\n");
     fprintf(context->asm_file, "POPM [AX]\n");    
     //здесь предполагается что в стек запушено значение для присваивания
 }

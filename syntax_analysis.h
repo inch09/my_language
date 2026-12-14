@@ -23,10 +23,11 @@ node_t* get_if(arr_tokens_context* context);
 node_t* get_assign(arr_tokens_context* context);
 node_t* get_declaration_var(arr_tokens_context* context);
 node_t* get_declaration_func(arr_tokens_context* context);
+node_t* get_call(arr_tokens_context* context);
+node_t* get_return(arr_tokens_context* context);
 node_t* get_while(arr_tokens_context* context);
 node_t* get_break(arr_tokens_context* context);
 node_t* get_continue(arr_tokens_context* context);
-node_t* get_call(arr_tokens_context* context);
 node_t* syntax_error(const char* err_description);
 //----------------------------------------------------------
 type_of_node get_current_node_type(arr_tokens_context* context);
