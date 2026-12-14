@@ -34,6 +34,7 @@ int find_func_in_arr_of_func(compilation_context* context, const char* func_name
 void process_arithm_op_node(node_t* node, compilation_context* context);
 void process_while_node(node_t* node, compilation_context* context);
 void process_break_node(node_t* node, compilation_context* context);
+node_t* find_break_cycle(node_t* node);
 void process_continue_node(node_t* node, compilation_context* context);
 //--------------------------------------------------
 type_of_node get_node_type(node_t* node);

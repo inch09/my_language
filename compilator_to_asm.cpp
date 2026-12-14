@@ -33,14 +33,14 @@ int main(){
     arr_of_tokens tokens = lexical_analyzis(&context);
     //tree_viz(tokens.arr[0], viz_file);
 
-    arr_tokens_context arr_context = {.tokens = tokens, .ind_in_arr = 0};
+    arr_tokens_context arr_context = {.var_arr = context.var_arr, .func_arr = context.func_arr, .tokens = tokens, .ind_in_arr = 0};
     node_t* root = get_general(&arr_context);
     tree_viz(root, viz_file);
 
     FILE* asm_file = fopen("asm_file.txt", "w");
     assert(asm_file);
     
-    compilation_context comp_context = {.arr_of_var = context.var_arr, .arr_of_func = context.func_arr,
+    compilation_context comp_context = {.arr_of_var = arr_context.var_arr, .arr_of_func = arr_context.func_arr,
                                         .asm_file = asm_file, .count_of_if = 0, .count_of_while = 0};
     from_ast_to_asm(root, &comp_context);
 
@@ -506,7 +506,26 @@ void process_break_node(node_t* node, compilation_context* context){
         return;
     }
 
+    node_t* break_cycle = find_break_cycle(node);
+    if(break_cycle == NULL){
+        printf("call operator WHILE out-of-body cycles\n");
+        assert(0);
+        return;
+    }
+
     fprintf(context->asm_file, "JMP end_of_while_%zu\n", context->count_of_while - 1);
+}
+//--------------------------------------------------
+node_t* find_break_cycle(node_t* node){
+    assert(node);
+
+    node_t* current_node = node;
+    while(is_node_have_parent(current_node)){
+        if(get_node_type(current_node) == OP && get_node_op_type(current_node) == WHILE) return current_node;
+        current_node = current_node->parent;
+    }   
+
+    return NULL;
 }
 //--------------------------------------------------
 void process_continue_node(node_t* node, compilation_context* context){

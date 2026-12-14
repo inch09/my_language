@@ -4,48 +4,6 @@
 #include "dsl.h"
 #include <assert.h>
 // //----------------------------------------------------------
-
-// int main(){
-//     FILE* viz_file = fopen("tree.txt", "w");
-//     assert(viz_file); 
-
-//     //char str[1000] = "int;1+(pow(1)(sin(3+1))-1)/2;";
-//     char* str = create_str_buffer("my_lang_prog.txt");
-
-
-//     lex_analysis_context context = {};
-//     context.str = str;
-//     context.pos = 0;
-//     variable_arr var_arr = {};
-//     function_arr func_arr = {};
-//     var_arr.max_num_of_vars = 1;
-//     func_arr.max_num_of_functions = 1;
-//     variable* arr_var = (variable*) calloc(var_arr.max_num_of_vars, sizeof(variable));
-//     assert(arr_var);
-//     var_arr.arr = arr_var;
-//     function* arr_func = (function*) calloc(func_arr.max_num_of_functions, sizeof(function));
-//     assert(arr_func);
-//     func_arr.arr = arr_func;
-//     context.var_arr = var_arr;
-//     context.func_arr = func_arr;
-
-
-//     arr_of_tokens tokens = lexical_analyzis(&context);
-//     //tree_viz(tokens.arr[0], viz_file);
-
-//     arr_tokens_context arr_context = {.tokens = tokens, .ind_in_arr = 0};
-//     node_t* root = get_general(&arr_context);
-
-//     tree_viz(root, viz_file);
-
-//     delete_tree(tokens.arr[0]);
-//     delete_tree(root);
-//     fclose(viz_file);
-
-//     return 0;
-//     return 0;
-// }
-//----------------------------------------------------------
 //-----------------------------------------------------------
 node_t* get_general(arr_tokens_context* context){
     assert(context);
@@ -299,12 +257,33 @@ node_t* get_declaration_func(arr_tokens_context* context){
     context->ind_in_arr++;
 
     if(GETTYPE(context) != FUNC) return syntax_error("declaration func without name");
-    node_t* func_node =  _FUNC(context->tokens.arr[context->ind_in_arr]->val.func_name);
+
+    char* func_name = context->tokens.arr[context->ind_in_arr]->val.func_name;
+    node_t* func_node =  _FUNC(func_name);
     context->ind_in_arr++;
     link_nodes(declaration_node, func_node, NULL);
 
     if(GETTYPE(context) != OP || GETOPTYPE(context) != OPBRACKET) return syntax_error("declaration func without open bracket");
     context->ind_in_arr++;
+
+    //пока один параметр
+
+    int ind_of_func = get_func_ind(context, func_name);
+    if(GETTYPE(context) == OP && GETOPTYPE(context) == DECLARATION){
+        node_t* declaration_node = _OP(DECLARATION);
+        context->ind_in_arr++;
+        link_nodes(func_node, NULL, declaration_node);
+
+        node_t* var_node = get_var(context);
+        link_nodes(declaration_node, var_node, NULL);
+
+        if(ind_of_func < 0) return syntax_error("At the tokenization stage, the function was not added to the array");
+        context->func_arr.arr[ind_of_func].count_parameters = 1;
+    }
+    else{
+        context->func_arr.arr[ind_of_func].count_parameters = 0;
+    }
+
     if(GETTYPE(context) != OP || GETOPTYPE(context) != CLBRACKET) return syntax_error("declaration func without close bracket");
     context->ind_in_arr++;
     if(GETTYPE(context) != OP || GETOPTYPE(context) != OPBRACE) return syntax_error("declaration func without open brace");
@@ -332,6 +311,19 @@ node_t* get_declaration_func(arr_tokens_context* context){
     context->ind_in_arr++;
     
     return declaration_node;
+}
+//-----------------------------------------------------------
+int get_func_ind(arr_tokens_context* context, const char* func_name){
+    assert(context);
+    assert(func_name);
+    
+    for(size_t i = 0; i < context->func_arr.num_of_functions; i++){
+        if(strcmp(func_name, context->func_arr.arr[i].name) == 0){
+            return i;
+        }
+    }
+    
+    return -1;
 }
 //-----------------------------------------------------------
 node_t* get_call(arr_tokens_context* context){

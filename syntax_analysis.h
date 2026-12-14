@@ -3,11 +3,14 @@
 
 #include "defines.h"
 #include "lexical_analysis.h"
+#include <string.h>
 
 #define GETTYPE(context) get_current_node_type(context)
 #define GETOPTYPE(context) get_current_oper_type(context)
 //----------------------------------------------------------
 struct arr_tokens_context{
+    variable_arr var_arr;
+    function_arr func_arr;
     arr_of_tokens tokens;
     int ind_in_arr;
 };
@@ -23,6 +26,7 @@ node_t* get_if(arr_tokens_context* context);
 node_t* get_assign(arr_tokens_context* context);
 node_t* get_declaration_var(arr_tokens_context* context);
 node_t* get_declaration_func(arr_tokens_context* context);
+int get_func_ind(arr_tokens_context* context, const char* func_name);
 node_t* get_call(arr_tokens_context* context);
 node_t* get_return(arr_tokens_context* context);
 node_t* get_while(arr_tokens_context* context);

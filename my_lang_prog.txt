@@ -1,4 +1,5 @@
-intf func(){
+intf func(int k){
+    k = 1;
     int f = 3;
     f = f + 1;
 }
