@@ -5,7 +5,7 @@ prior ::= '('add')' | var | num
 num ::= ['0'-'9']+
 var ::= ['a'-'z']+
 func ::= ['a'-'z''A'-'Z']{['a'-'z''A'-'Z''0'-'9']*}
-op ::= if | assign | declaration_var | declaration_func | call | return | break | continue | while;
+op ::= if | assign | declaration_var | declaration_func | call | return | break | continue | while | start | end;
 assign ::= var '=' add | call';'
 if ::= "if"'(' add ')''{' {op | func}+}'
 declaration_var ::= "int" var '=' add | call';'
@@ -15,3 +15,5 @@ return ::= "return" add ';'
 break ::= "break"';'
 continue ::= "continue"';'
 while ::= "while"'(' add ')''{' {op | func}+'}'  
+start ::= <start>
+end ::= <end>

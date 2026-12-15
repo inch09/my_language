@@ -1,10 +1,33 @@
-:func
+JMP start_tag
+:fact
 PUSH 1
-PUSH 0
+PUSH 1
 POPR AX
 POPM [AX]
-PUSH 3
 PUSH 1
+PUSH 2
+POPR AX
+POPM [AX]
+:start_of_while_0
+PUSH 0
+POPR AX
+PSHM [AX]
+PUSH 1
+ADD
+PUSH 1
+POPR AX
+PSHM [AX]
+SUB
+PUSH 0
+JE end_of_while_0
+PUSH 2
+POPR AX
+PSHM [AX]
+PUSH 1
+POPR AX
+PSHM [AX]
+MUL
+PUSH 2
 POPR AX
 POPM [AX]
 PUSH 1
@@ -15,13 +38,8 @@ ADD
 PUSH 1
 POPR AX
 POPM [AX]
-RET
-
-:func1
-PUSH 1
-PUSH 2
-POPR AX
-POPM [AX]
+JMP start_of_while_0
+:end_of_while_0
 PUSH 2
 POPR AX
 PSHM [AX]
@@ -29,82 +47,15 @@ POPR BX
 RET
 RET
 
-PUSH 0
-PUSH 3
-POPR AX
-POPM [AX]
+:start_tag
 
-PUSH 3
-POPR AX
-PSHM [AX]
-PUSH 0
-POPR AX
-POPM [AX]
-CALL func
-PSHR BX
-PUSH 4
-POPR AX
-POPM [AX]
-PUSH 2
-PUSH 5
-POPR AX
-POPM [AX]
-PUSH 5
-POPR AX
-PSHM [AX]
-PUSH 2
-SUB
-PUSH 0
-JE end_of_if_0
-PUSH 3
-POPR AX
-PSHM [AX]
-PUSH 5
-POPR AX
-PSHM [AX]
-ADD
-PUSH 2
-PUSH 3
-MUL
-ADD
-PUSH 24
-SUB
 PUSH 6
-POPR AX
-POPM [AX]
-:end_of_if_0
-:start_of_while_0
-PUSH 3
-POPR AX
-PSHM [AX]
-PUSH 3
-SUB
 PUSH 0
-JE end_of_while_0
-PUSH 3
 POPR AX
-PSHM [AX]
-PUSH 1
-ADD
+POPM [AX]
+CALL fact
+PSHR BX
 PUSH 3
 POPR AX
 POPM [AX]
-PUSH 3
-POPR AX
-PSHM [AX]
-PUSH 2
-SUB
-PUSH 0
-JE end_of_if_1
-PUSH 3
-POPR AX
-PSHM [AX]
-PUSH 2
-MUL
-PUSH 3
-POPR AX
-POPM [AX]
-:end_of_if_1
-JMP start_of_while_0
-JMP start_of_while_0
-:end_of_while_0
+HLT

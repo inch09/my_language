@@ -138,6 +138,9 @@ node_t* get_op(arr_tokens_context* context){
     if(GETOPTYPE(context) == WHILE) return get_while(context);
     if(GETOPTYPE(context) == BREAK) return get_break(context);
     if(GETOPTYPE(context) == CONTINUE) return get_continue(context);
+    if(GETOPTYPE(context) == START) return get_start(context);
+    if(GETOPTYPE(context) == END) return get_end(context);
+
 
 
     if(GETOPTYPE(context) == CLBRACE) printf("<%d>\n", context->ind_in_arr);
@@ -439,7 +442,24 @@ node_t* get_continue(arr_tokens_context* context){
 
     return continue_node;
 }
+//-----------------------------------------------------------
+node_t* get_start(arr_tokens_context* context){
+    assert(context);
+    if(GETTYPE(context) != OP || GETOPTYPE(context) != START) return syntax_error("error call get_start()");
+    node_t* start_node =  _OP(START);
+    context->ind_in_arr++;
 
+    return start_node;
+}
+//-----------------------------------------------------------
+node_t* get_end(arr_tokens_context* context){
+    assert(context);
+    if(GETTYPE(context) != OP || GETOPTYPE(context) != END) return syntax_error("error call get_end()");
+    node_t* end_node =  _OP(END);
+    context->ind_in_arr++;
+
+    return end_node;
+}
 //-----------------------------------------------------------
 type_of_node get_current_node_type(arr_tokens_context* context){
     assert(context);

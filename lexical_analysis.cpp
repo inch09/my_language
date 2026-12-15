@@ -25,7 +25,9 @@ const char* open_brace = "{";  //фигурная скобка
 const char* close_brace = "}"; //фигурная скобка
 const char* WHILE_word = "while"; 
 const char* BREAK_word = "break";
-const char* CONTINUE_word = "continue";  
+const char* CONTINUE_word = "continue";
+const char* START_word = "<start>";  
+const char* END_word = "<end>";    
 //-----------------------------------------------------
 const char* arr_func[] = {"pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
 // const char* arr_unary_func[] = {"sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
@@ -190,6 +192,9 @@ bool is_oper(lex_analysis_context* context){
     if(is_next_word_like_this(context, WHILE_word)) is_oper = true;
     if(is_next_word_like_this(context, BREAK_word)) is_oper = true;
     if(is_next_word_like_this(context, CONTINUE_word)) is_oper = true;
+    if(is_next_word_like_this(context, START_word)) is_oper = true;
+    if(is_next_word_like_this(context, END_word)) is_oper = true;
+
 
     context->pos = start_pos;
     printf("is oper = %d\n", is_oper);
@@ -224,6 +229,9 @@ node_t* get_oper(lex_analysis_context* context){
     if(is_next_word_like_this(context, WHILE_word)) return _OP(WHILE);
     if(is_next_word_like_this(context, BREAK_word)) return _OP(BREAK);
     if(is_next_word_like_this(context, CONTINUE_word)) return _OP(CONTINUE);
+    if(is_next_word_like_this(context, START_word)) return _OP(START);
+    if(is_next_word_like_this(context, END_word)) return _OP(END);
+
 
     return NULL;
 }

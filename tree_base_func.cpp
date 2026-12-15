@@ -282,6 +282,14 @@ void create_op_node_viz(node_t* node, FILE* viz_file){
     case CONTINUE:
         strcpy(oper_name, "continue");
         break;
+    case START:
+        strcpy(oper_name, "START");
+        fprintf(viz_file, "node%p[shape = circle, label = \"%s\", style = \"filled\", fillcolor = \"#dc4fe6\"];\n", (void*) node, oper_name);
+        return;
+    case END:
+        strcpy(oper_name, "END");
+        fprintf(viz_file, "node%p[shape = circle, label = \"%s\", style = \"filled\", fillcolor = \"#dc4fe6\"];\n", (void*) node, oper_name);
+        return;
     default:
         printf("Invalid type of operatiom\n");
         break;

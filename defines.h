@@ -43,6 +43,8 @@ enum type_of_operation{
     WHILE = 16,
     BREAK = 17,
     CONTINUE = 18,
+    START = 19,
+    END = 20
 };
 //-----------------------------------------------------------------
 struct variable{
