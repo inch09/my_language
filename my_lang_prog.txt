@@ -8,6 +8,11 @@ intf fact(int a){
     return factorial;
 }
 
+intf recurs(){
+    int l = call recurs();
+    return l;
+}
+
 <start>
 int num = scanf;
 int res = call fact(num);

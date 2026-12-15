@@ -26,6 +26,8 @@ void process_if_node(node_t* node, compilation_context* context);
 void process_declaration_node(node_t* node, compilation_context* context);
 void process_declaration_var(node_t* node, compilation_context* context);
 void process_declaration_func(node_t* node, compilation_context* context);
+bool is_func_recursive(node_t* node, compilation_context* context);
+
 void process_call_node(node_t* node, compilation_context* context);
 void process_return_node(node_t* node, compilation_context* context);
 node_t* find_return_function(node_t* node);

@@ -5,6 +5,9 @@
 #include <string.h>
 #include <assert.h>
 //----------------------------------------------------------
+const int ind_ram_for_recurs = 500;
+//регистр CX будет отвечать за номер вызова рекурсивной функции
+//----------------------------------------------------------
 
 int main(){
     FILE* viz_file = fopen("tree.txt", "w");
@@ -305,19 +308,67 @@ void process_declaration_func(node_t* node, compilation_context* context){
         return;
     }
 
-    node_t* func_node = node;
 
-    fprintf(context->asm_file, ":%s\n", node->val.func_name);
+    node_t* func_node = node;
+    char* func_name = node->val.func_name;
+    bool is_recursive = is_func_recursive(node, context);
+    int ind_of_func = find_func_in_arr_of_func(context, func_name);
+    if(is_recursive) context->arr_of_func.arr[ind_of_func].is_recursive = true;
+    else context->arr_of_func.arr[ind_of_func].is_recursive = false;
+
+    fprintf(context->asm_file, ":%s\n", func_name);
 
     if(is_node_have_left(func_node)) from_ast_to_asm(func_node->left, context);
     else{
-        printf("problem with body of function %s\n", node->val.func_name);
+        printf("problem with body of function %s\n", func_name);
         assert(0);
         return;
     }
     //тут потом будет обработка параметров
+    if(is_recursive){
+        //уменьшаем счетчик вызовов на один
+        assert(0);
+        fprintf(context->asm_file, "PSHR CX\n");
+        fprintf(context->asm_file, "PUSH 1\n");
+        fprintf(context->asm_file, "SUB\n");
+        fprintf(context->asm_file, "POPR CX\n");
+    }
     fprintf(context->asm_file, "RET\n\n");
     return;
+}
+//--------------------------------------------------
+bool is_func_recursive(node_t* node, compilation_context* context){
+    assert(node);
+    assert(context);
+
+    static int num_of_call = 0;
+    static char* func_name = NULL;
+    static bool is_recursive = false;
+    if(num_of_call == 0){
+        if(get_node_type(node) != FUNC){
+        printf("error call is_func_recursive()");
+        assert(0);
+        return false;
+        }
+        func_name = node->val.func_name;
+        num_of_call++; 
+    }
+
+    node_t* left_node = node->left;
+
+
+    char* func_name = node->val.func_name;
+
+    node_t* current_node = node;
+    while(is_node_have_left(current_node)){
+        if(current_node->left->type == OP && current_node->left->val.oper_type == CALL){
+            if(is_node_have_left(current_node->left) && strcmp(current_node->left->left->val.func_name, func_name) == 0) return true;
+        }
+        if(is_node_have_right(current_node)) current_node = current_node->right;
+        else return false;
+    }
+
+    return false;
 }
 //--------------------------------------------------
 void process_call_node(node_t* node, compilation_context* context){
@@ -398,8 +449,20 @@ void process_return_node(node_t* node, compilation_context* context){
         return;
     } 
 
+    char* ret_func_name = return_func->val.func_name;
+    int ind_ret_func = find_func_in_arr_of_func(context, ret_func_name);
+    bool is_recursive = context->arr_of_func.arr[ind_ret_func].is_recursive;
+
+
     from_ast_to_asm(node->left, context);
     fprintf(context->asm_file, "POPR BX\n"); //возвращаем значение в BX
+    if(is_recursive){
+        //уменьшаем счетчик вызовов на один
+        fprintf(context->asm_file, "PSHR CX\n");
+        fprintf(context->asm_file, "PUSH 1\n");
+        fprintf(context->asm_file, "SUB\n");
+        fprintf(context->asm_file, "POPR CX\n");
+    }
     fprintf(context->asm_file, "RET\n");
 
     //тут потом будет вызов с параметрфми!!!!!!!!!!!!!!!!!!!!!!!!!

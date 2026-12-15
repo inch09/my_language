@@ -59,6 +59,7 @@ struct function{
     char* name;
     char* param_name;
     int count_parameters;
+    bool is_recursive;
 };
 //-----------------------------------------------------------------
 struct variable_arr{
