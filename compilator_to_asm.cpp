@@ -311,7 +311,7 @@ void process_declaration_func(node_t* node, compilation_context* context){
 
     node_t* func_node = node;
     char* func_name = node->val.func_name;
-    bool is_recursive = is_func_recursive(func_node, context);
+    bool is_recursive = is_func_recursive(func_node, context, func_name);
     int ind_of_func = find_func_in_arr_of_func(context, func_name);
     if(is_recursive) context->arr_of_func.arr[ind_of_func].is_recursive = true;
     else context->arr_of_func.arr[ind_of_func].is_recursive = false;
@@ -327,7 +327,6 @@ void process_declaration_func(node_t* node, compilation_context* context){
     //тут потом будет обработка параметров
     if(is_recursive){
         //уменьшаем счетчик вызовов на один
-        assert(0);
         fprintf(context->asm_file, "PSHR CX\n");
         fprintf(context->asm_file, "PUSH 1\n");
         fprintf(context->asm_file, "SUB\n");
@@ -337,14 +336,14 @@ void process_declaration_func(node_t* node, compilation_context* context){
     return;
 }
 //--------------------------------------------------
-bool is_func_recursive(node_t* node, compilation_context* context){
+bool is_func_recursive(node_t* node, compilation_context* context, const char* func_name){
     assert(context);
+    assert(func_name);
     if(node == NULL) return false;
     printf("1\n");
 
     static int num_of_call = 0;
     num_of_call++;
-    static char* func_name = NULL;
 
     if(num_of_call == 1){
         if(get_node_type(node) != FUNC){
@@ -352,40 +351,34 @@ bool is_func_recursive(node_t* node, compilation_context* context){
         assert(0);
         return false;
         }
-        func_name = node->val.func_name;
-    }
-    else{
-        if(get_node_type(node) == FUNC /*&& strcmp(node->val.func_name, func_name) == 0*/){
-            printf("2222, <%s>, <%s>\n", node->val.func_name, func_name);
-            if(num_of_call == 1){
-                num_of_call = 0;
-                func_name = NULL;
-            }
-            return true;
-        }
     }
 
-    bool is_left_recursive = is_func_recursive(node->left, context);
-    if(is_left_recursive){
+    if(num_of_call > 1 && get_node_type(node) == FUNC && strcmp(node->val.func_name, func_name) == 0){
+        printf("2222, <%s>, <%s>\n", node->val.func_name, func_name);
         if(num_of_call == 1){
             num_of_call = 0;
-            func_name = NULL;
         }
         return true;
     }
 
-    bool is_right_recursive = is_func_recursive(node->right, context);
+    bool is_left_recursive = is_func_recursive(node->left, context, func_name);
+    if(is_left_recursive){
+        if(num_of_call == 1){
+            num_of_call = 0;
+        }
+        return true;
+    }
+
+    bool is_right_recursive = is_func_recursive(node->right, context, func_name);
     if(is_right_recursive){
         if(num_of_call == 1){
             num_of_call = 0;
-            func_name = NULL;
         }
         return true;
     }
 
     if(num_of_call == 1){
         num_of_call = 0;
-        func_name = NULL;
     }
     
     return false;
