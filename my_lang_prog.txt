@@ -9,8 +9,10 @@ intf fact(int a){
 }
 
 intf recurs(int h){
-    int l = call recurs(h);
-    return l;
+    int e = h;
+    int m = call recurs(h - 1);
+    int z = e * m;
+    return z;
 }
 
 <start>

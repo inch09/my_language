@@ -62,10 +62,14 @@ void from_ast_to_asm(node_t* node, compilation_context* context){
     assert(node);
     assert(context);
 
-    static size_t count_of_start_tag = 0;
-    if(count_of_start_tag == 0){
+    static size_t count_of_start_info = 0;
+    if(count_of_start_info == 0){
+        //обнуляем CX
+        fprintf(context->asm_file, "PUSH 0\n");
+        fprintf(context->asm_file, "POPR CX\n");
+        //переход на начальную метку
         fprintf(context->asm_file, "JMP start_tag\n");
-        count_of_start_tag++;
+        count_of_start_info++;
     } 
     
     type_of_node type = get_node_type(node);
@@ -313,10 +317,21 @@ void process_declaration_func(node_t* node, compilation_context* context){
     char* func_name = node->val.func_name;
     bool is_recursive = is_func_recursive(func_node, context, func_name);
     int ind_of_func = find_func_in_arr_of_func(context, func_name);
+    int count_param = context->arr_of_func.arr[ind_of_func].count_parameters;
     if(is_recursive) context->arr_of_func.arr[ind_of_func].is_recursive = true;
     else context->arr_of_func.arr[ind_of_func].is_recursive = false;
 
     fprintf(context->asm_file, ":%s\n", func_name);
+    if(count_param == 1 && is_recursive){
+        char* param_name = context->arr_of_func.arr[ind_of_func].param_name;
+        int ind_of_param = find_var_in_arr_of_var(context, param_name);
+        //достаем наше значение из стека
+        fprintf(context->asm_file, "PUSH %d\n", ind_of_param);
+        fprintf(context->asm_file, "POPR AX\n");
+        fprintf(context->asm_file, "POPM [AX]\n");
+    }
+
+
 
     if(is_node_have_left(func_node)) from_ast_to_asm(func_node->left, context);
     else{
@@ -451,6 +466,12 @@ void process_call_node(node_t* node, compilation_context* context){
     }
 
 
+    if(is_recursive){
+        //тут мы пушим значение параметра в стек
+        fprintf(context->asm_file, "PUSH %d\n", ind_of_var);
+        fprintf(context->asm_file, "POPR AX\n");
+        fprintf(context->asm_file, "PSHM [AX]\n");
+    }
     fprintf(context->asm_file, "CALL %s\n", func_name);
     fprintf(context->asm_file, "PSHR BX\n"); // пушим значение возвращаемое функцией в стек
     //тут потом будет вызов с параметрфми!!!!!!!!!!!!!!!!!!!!!!!!!
