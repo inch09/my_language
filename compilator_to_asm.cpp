@@ -311,7 +311,7 @@ void process_declaration_func(node_t* node, compilation_context* context){
 
     node_t* func_node = node;
     char* func_name = node->val.func_name;
-    bool is_recursive = is_func_recursive(node, context);
+    bool is_recursive = is_func_recursive(func_node, context);
     int ind_of_func = find_func_in_arr_of_func(context, func_name);
     if(is_recursive) context->arr_of_func.arr[ind_of_func].is_recursive = true;
     else context->arr_of_func.arr[ind_of_func].is_recursive = false;
@@ -338,36 +338,56 @@ void process_declaration_func(node_t* node, compilation_context* context){
 }
 //--------------------------------------------------
 bool is_func_recursive(node_t* node, compilation_context* context){
-    assert(node);
     assert(context);
+    if(node == NULL) return false;
+    printf("1\n");
 
     static int num_of_call = 0;
+    num_of_call++;
     static char* func_name = NULL;
-    static bool is_recursive = false;
-    if(num_of_call == 0){
+
+    if(num_of_call == 1){
         if(get_node_type(node) != FUNC){
         printf("error call is_func_recursive()");
         assert(0);
         return false;
         }
         func_name = node->val.func_name;
-        num_of_call++; 
     }
-
-    node_t* left_node = node->left;
-
-
-    char* func_name = node->val.func_name;
-
-    node_t* current_node = node;
-    while(is_node_have_left(current_node)){
-        if(current_node->left->type == OP && current_node->left->val.oper_type == CALL){
-            if(is_node_have_left(current_node->left) && strcmp(current_node->left->left->val.func_name, func_name) == 0) return true;
+    else{
+        if(get_node_type(node) == FUNC /*&& strcmp(node->val.func_name, func_name) == 0*/){
+            printf("2222, <%s>, <%s>\n", node->val.func_name, func_name);
+            if(num_of_call == 1){
+                num_of_call = 0;
+                func_name = NULL;
+            }
+            return true;
         }
-        if(is_node_have_right(current_node)) current_node = current_node->right;
-        else return false;
     }
 
+    bool is_left_recursive = is_func_recursive(node->left, context);
+    if(is_left_recursive){
+        if(num_of_call == 1){
+            num_of_call = 0;
+            func_name = NULL;
+        }
+        return true;
+    }
+
+    bool is_right_recursive = is_func_recursive(node->right, context);
+    if(is_right_recursive){
+        if(num_of_call == 1){
+            num_of_call = 0;
+            func_name = NULL;
+        }
+        return true;
+    }
+
+    if(num_of_call == 1){
+        num_of_call = 0;
+        func_name = NULL;
+    }
+    
     return false;
 }
 //--------------------------------------------------
