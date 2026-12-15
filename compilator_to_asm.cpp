@@ -153,6 +153,9 @@ void process_op_node(node_t* node, compilation_context* context){
     else if(op_type == CONTINUE) process_continue_node(node, context);
     else if(op_type == START) process_start_node(node, context);
     else if(op_type == END) process_end_node(node, context);
+    else if(op_type == PRINT) process_print_node(node, context);
+    else if(op_type == SCAN) process_scan_node(node, context);
+
     else{
         printf("unknow type of node\n");
         assert(0);
@@ -594,6 +597,33 @@ void process_end_node(node_t* node, compilation_context* context){
     }
 
     fprintf(context->asm_file, "HLT\n");
+}
+//--------------------------------------------------
+void process_print_node(node_t* node, compilation_context* context){
+    assert(node);
+    assert(context);
+
+    if(get_node_type(node) != OP || get_node_op_type(node) != PRINT){
+        printf("error call process_print_node()");
+        assert(0);
+        return;
+    }
+
+    from_ast_to_asm(node->left, context);
+    fprintf(context->asm_file, "OUT\n");
+}
+//--------------------------------------------------
+void process_scan_node(node_t* node, compilation_context* context){
+    assert(node);
+    assert(context);
+
+    if(get_node_type(node) != OP || get_node_op_type(node) != SCAN){
+        printf("error call process_scan_node()");
+        assert(0);
+        return;
+    }
+
+    fprintf(context->asm_file, "IN\n");
 }
 //--------------------------------------------------
 type_of_node get_node_type(node_t* node){

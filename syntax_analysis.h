@@ -34,6 +34,8 @@ node_t* get_break(arr_tokens_context* context);
 node_t* get_continue(arr_tokens_context* context);
 node_t* get_start(arr_tokens_context* context);
 node_t* get_end(arr_tokens_context* context);
+node_t* get_print(arr_tokens_context* context);
+node_t* get_scan(arr_tokens_context* context);
 
 node_t* syntax_error(const char* err_description);
 //----------------------------------------------------------

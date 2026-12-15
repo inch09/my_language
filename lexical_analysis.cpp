@@ -27,7 +27,9 @@ const char* WHILE_word = "while";
 const char* BREAK_word = "break";
 const char* CONTINUE_word = "continue";
 const char* START_word = "<start>";  
-const char* END_word = "<end>";    
+const char* END_word = "<end>"; 
+const char* print_op = "printf";
+const char* scan_op = "scanf";
 //-----------------------------------------------------
 const char* arr_func[] = {"pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
 // const char* arr_unary_func[] = {"sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
@@ -44,8 +46,9 @@ arr_of_tokens lexical_analyzis(lex_analysis_context* context){
     node_t** arr_ptr = (node_t**) calloc(start_len_tokens_arr, sizeof(node_t*)); 
     assert(arr_ptr);
     tokens.arr = arr_ptr;
-
     tokens.count_tokens = 0;
+
+    //declare_base_funcs(context);
 
     while(context->str[context->pos] != '\0'){
         node_t* node = NULL; 
@@ -93,6 +96,28 @@ arr_of_tokens lexical_analyzis(lex_analysis_context* context){
 
     return tokens;
 }
+// //-----------------------------------------------------
+// void declare_base_funcs(lex_analysis_context* context){
+//     assert(context);
+//     //потом массив стандратных функций будет легко обрабатывать
+//     declare_one_func(context, print_func, 1);
+//     declare_one_func(context, scan_func, 0);
+// }
+// //-----------------------------------------------------
+// void declare_one_func(lex_analysis_context* context, const char* base_func_name, int count_param){
+//     assert(context);
+//     assert(base_func_name);
+
+//     size_t name_len = strlen(base_func_name);
+//     char* func_name = (char*) calloc(name_len + 1, sizeof(char));
+//     assert(func_name);
+
+//     for(size_t i = 0; i < name_len; i++){
+//         func_name[i] = base_func_name[i];
+//     }
+//     int ind_new_func = add_new_func(context, func_name);
+//     context->func_arr.arr[ind_new_func].count_parameters = count_param;
+// }
 //-----------------------------------------------------
 bool is_num(lex_analysis_context* context){
     assert(context);
@@ -156,7 +181,7 @@ char* get_func_name(lex_analysis_context* context){
 //-----------------------------------------------------
 node_t* get_function(lex_analysis_context* context){
     assert(context);
-   
+    
     char* func_name = get_func_name(context); 
     if(!is_there_func_in_func_arr(context, func_name)){
         printf("function %s was not declared\n", func_name);
@@ -194,6 +219,8 @@ bool is_oper(lex_analysis_context* context){
     if(is_next_word_like_this(context, CONTINUE_word)) is_oper = true;
     if(is_next_word_like_this(context, START_word)) is_oper = true;
     if(is_next_word_like_this(context, END_word)) is_oper = true;
+    if(is_next_word_like_this(context, print_op)) is_oper = true;
+    if(is_next_word_like_this(context, scan_op)) is_oper = true;
 
 
     context->pos = start_pos;
@@ -231,7 +258,8 @@ node_t* get_oper(lex_analysis_context* context){
     if(is_next_word_like_this(context, CONTINUE_word)) return _OP(CONTINUE);
     if(is_next_word_like_this(context, START_word)) return _OP(START);
     if(is_next_word_like_this(context, END_word)) return _OP(END);
-
+    if(is_next_word_like_this(context, print_op)) return _OP(PRINT);
+    if(is_next_word_like_this(context, scan_op)) return _OP(SCAN);
 
     return NULL;
 }
@@ -490,7 +518,7 @@ void add_new_var(lex_analysis_context* context, char* var_name){
     return;
 }
 //-----------------------------------------------------------
-void add_new_func(lex_analysis_context* context, char* func_name){
+int add_new_func(lex_analysis_context* context, char* func_name){
     assert(context);
     assert(func_name);
 
@@ -502,7 +530,7 @@ void add_new_func(lex_analysis_context* context, char* func_name){
             printf("the function %s has already been declared\n", func_name);
             free(func_name);
             assert(0);
-            return;
+            return -1;
         }
     }
 
@@ -514,10 +542,11 @@ void add_new_func(lex_analysis_context* context, char* func_name){
     }
 
     function new_func = {.name = func_name, .param_name = NULL, .count_parameters = 0};
-    context->func_arr.arr[context->func_arr.num_of_functions] = new_func;
+    int ind_new_func = context->func_arr.num_of_functions;
+    context->func_arr.arr[ind_new_func] = new_func;
     context->func_arr.num_of_functions++;
 
-    return;
+    return ind_new_func;
 }
 //-----------------------------------------------------------
 bool is_there_var_in_var_arr(lex_analysis_context* context, const char* var_name){

@@ -140,6 +140,7 @@ node_t* get_op(arr_tokens_context* context){
     if(GETOPTYPE(context) == CONTINUE) return get_continue(context);
     if(GETOPTYPE(context) == START) return get_start(context);
     if(GETOPTYPE(context) == END) return get_end(context);
+    if(GETOPTYPE(context) == PRINT) return get_print(context);
 
 
 
@@ -212,6 +213,7 @@ node_t* get_assign(arr_tokens_context* context){
 
     node_t* arg_of_assign = NULL;
     if(GETTYPE(context) == OP && GETOPTYPE(context) == CALL) arg_of_assign = get_call(context);
+    else if(GETTYPE(context) == OP && GETOPTYPE(context) == SCAN) arg_of_assign = get_scan(context);
     else arg_of_assign = get_add(context);
     //printf("arg = %d\n", arg_of_assign->val.num);    
     link_nodes(assign_node, var_node, arg_of_assign);
@@ -237,6 +239,7 @@ node_t* get_declaration_var(arr_tokens_context* context){
 
     node_t* value_of_declaration = NULL;
     if(GETTYPE(context) == OP && GETOPTYPE(context) == CALL) value_of_declaration = get_call(context);
+    else if(GETTYPE(context) == OP && GETOPTYPE(context) == SCAN) value_of_declaration = get_scan(context);
     else value_of_declaration = get_add(context);
 
     link_nodes(assign_node, var_node, value_of_declaration);
@@ -459,6 +462,35 @@ node_t* get_end(arr_tokens_context* context){
     context->ind_in_arr++;
 
     return end_node;
+}
+//-----------------------------------------------------------
+node_t* get_print(arr_tokens_context* context){
+    assert(context);
+    if(GETTYPE(context) != OP || GETOPTYPE(context) != PRINT) return syntax_error("error call get_print()");
+    node_t* print_node =  _OP(PRINT);
+    context->ind_in_arr++;
+
+    if(GETTYPE(context) != OP || GETOPTYPE(context) != OPBRACKET) return syntax_error("forget open bracket after print");
+    context->ind_in_arr++;
+
+    node_t* add_node = get_add(context);
+    link_nodes(print_node, add_node, NULL);
+
+    if(GETTYPE(context) != OP || GETOPTYPE(context) != CLBRACKET) return syntax_error("forget close bracket after print");
+    context->ind_in_arr++;
+
+    if(GETTYPE(context) != OP || GETOPTYPE(context) != SEPAR) return syntax_error("forget separation symbol after print");
+    context->ind_in_arr++;
+
+    return print_node;
+}//-----------------------------------------------------------
+node_t* get_scan(arr_tokens_context* context){
+    assert(context);
+    if(GETTYPE(context) != OP || GETOPTYPE(context) != SCAN) return syntax_error("error call get_end()");
+    node_t* scan_node =  _OP(SCAN);
+    context->ind_in_arr++;
+
+    return scan_node;
 }
 //-----------------------------------------------------------
 type_of_node get_current_node_type(arr_tokens_context* context){

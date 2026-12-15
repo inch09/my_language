@@ -38,6 +38,8 @@ node_t* find_break_cycle(node_t* node);
 void process_continue_node(node_t* node, compilation_context* context);
 void process_start_node(node_t* node, compilation_context* context);
 void process_end_node(node_t* node, compilation_context* context);
+void process_print_node(node_t* node, compilation_context* context);
+void process_scan_node(node_t* node, compilation_context* context);
 //--------------------------------------------------
 type_of_node get_node_type(node_t* node);
 type_of_operation get_node_op_type(node_t* node);

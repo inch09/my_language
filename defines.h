@@ -44,7 +44,9 @@ enum type_of_operation{
     BREAK = 17,
     CONTINUE = 18,
     START = 19,
-    END = 20
+    END = 20,
+    PRINT = 21,
+    SCAN = 22
 };
 //-----------------------------------------------------------------
 struct variable{

@@ -18,6 +18,8 @@ struct arr_of_tokens{
 
 //-----------------------------------------------------
 arr_of_tokens lexical_analyzis(lex_analysis_context* context);
+void declare_base_funcs(lex_analysis_context* context);
+void declare_one_func(lex_analysis_context* context, const char* base_func_name, int count_param);
 //-----------------------------------------------------
 bool is_num(lex_analysis_context* context);
 node_t* get_number(lex_analysis_context* context);
@@ -53,7 +55,7 @@ bool is_next_word_like_this(lex_analysis_context* context, const char* word_of_i
 int syntax_err(lex_analysis_context* context);
 //-----------------------------------------------------
 void add_new_var(lex_analysis_context* context, char* var_name);
-void add_new_func(lex_analysis_context* context, char* func_name);
+int add_new_func(lex_analysis_context* context, char* func_name);
 //-----------------------------------------------------
 bool is_there_var_in_var_arr(lex_analysis_context* context, const char* var_name);
 bool is_there_func_in_func_arr(lex_analysis_context* context, const char* func_name);
