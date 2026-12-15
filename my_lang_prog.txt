@@ -8,8 +8,8 @@ intf fact(int a){
     return factorial;
 }
 
-intf recurs(){
-    int l = call recurs();
+intf recurs(int h){
+    int l = call recurs(h);
     return l;
 }
 

@@ -406,13 +406,23 @@ void process_call_node(node_t* node, compilation_context* context){
     char* func_name = func_node->val.func_name;
 
     int  ind_of_func = find_func_in_arr_of_func(context, func_name);
+    bool is_recursive = context->arr_of_func.arr[ind_of_func].is_recursive;
+
     if(ind_of_func < 0){
         printf("function %s not found\n", func_name);
         assert(0);
         return;
     }
 
-    if(context->arr_of_func.arr[ind_of_func].count_parameters == 0){
+    if(context->arr_of_func.arr[ind_of_func].count_parameters == 0){        
+        if(is_recursive){
+            //увеличиваем счетчик вызовов на один
+            fprintf(context->asm_file, "PSHR CX\n");
+            fprintf(context->asm_file, "PUSH 1\n");
+            fprintf(context->asm_file, "ADD\n");
+            fprintf(context->asm_file, "POPR CX\n");
+        }
+
         fprintf(context->asm_file, "CALL %s\n", func_name);
         fprintf(context->asm_file, "PSHR BX\n"); // пушим значение возвращаемое функцией в стек
         return;
@@ -431,6 +441,15 @@ void process_call_node(node_t* node, compilation_context* context){
     fprintf(context->asm_file, "PUSH %d\n", ind_of_var);
     fprintf(context->asm_file, "POPR AX\n");
     fprintf(context->asm_file, "POPM [AX]\n");
+
+    if(is_recursive){
+        //увеличиваем счетчик вызовов на один
+        fprintf(context->asm_file, "PSHR CX\n");
+        fprintf(context->asm_file, "PUSH 1\n");
+        fprintf(context->asm_file, "ADD\n");
+        fprintf(context->asm_file, "POPR CX\n");
+    }
+
 
     fprintf(context->asm_file, "CALL %s\n", func_name);
     fprintf(context->asm_file, "PSHR BX\n"); // пушим значение возвращаемое функцией в стек
