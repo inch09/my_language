@@ -9,6 +9,8 @@ intf fact(int a){
 }
 
 <start>
-int res = call fact(6);
+int num = scanf;
+int res = call fact(num);
 printf(res);
+
 <end>
