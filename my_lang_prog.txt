@@ -10,9 +10,8 @@ intf func1(){
     return x;   
 }
 
-int y = call func1();
-
 int a = 0;
+int y = call func(a);
 int b = 2;
 if(b - 2){
     int c = a + b + 2 * 3 -24;

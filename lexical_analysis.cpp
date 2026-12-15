@@ -505,7 +505,7 @@ void add_new_func(lex_analysis_context* context, char* func_name){
         context->func_arr.max_num_of_functions *= scale_coeff;
     }
 
-    function new_func = {.name = func_name, .count_parameters = 0};
+    function new_func = {.name = func_name, .param_name = NULL, .count_parameters = 0};
     context->func_arr.arr[context->func_arr.num_of_functions] = new_func;
     context->func_arr.num_of_functions++;
 

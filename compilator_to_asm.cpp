@@ -313,7 +313,6 @@ void process_call_node(node_t* node, compilation_context* context){
     assert(node);
     assert(context);
 
-
     if(get_node_type(node) != OP || get_node_op_type(node) != CALL){
         printf("error call process_cal_node()\n");
         assert(0);
@@ -326,6 +325,8 @@ void process_call_node(node_t* node, compilation_context* context){
         return;
     }
 
+    fprintf(context->asm_file, "\n");
+
     node_t* func_node = node->left;
     char* func_name = func_node->val.func_name;
 
@@ -335,6 +336,26 @@ void process_call_node(node_t* node, compilation_context* context){
         assert(0);
         return;
     }
+
+    if(context->arr_of_func.arr[ind_of_func].count_parameters == 0){
+        fprintf(context->asm_file, "CALL %s\n", func_name);
+        fprintf(context->asm_file, "PSHR BX\n"); // пушим значение возвращаемое функцией в стек
+        return;
+    }
+
+    char* param_name = context->arr_of_func.arr[ind_of_func].param_name;
+    int  ind_of_var = find_var_in_arr_of_var(context, param_name);
+    if(ind_of_var < 0){
+        printf("function %s do not have parameter %s\n",func_name, param_name);
+        assert(0);
+        return;
+    }
+
+    from_ast_to_asm(node->right, context);
+    //тут мы присваиваем нашему параметру значение
+    fprintf(context->asm_file, "PUSH %d\n", ind_of_var);
+    fprintf(context->asm_file, "POPR AX\n");
+    fprintf(context->asm_file, "POPM [AX]\n");
 
     fprintf(context->asm_file, "CALL %s\n", func_name);
     fprintf(context->asm_file, "PSHR BX\n"); // пушим значение возвращаемое функцией в стек

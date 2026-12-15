@@ -10,7 +10,7 @@ assign ::= var '=' add | call';'
 if ::= "if"'(' add ')''{' {op | func}+}'
 declaration_var ::= "int" var '=' add | call';'
 declaration_func ::= "intf" func'('"int" var | nothing')''{' {op without declaration_func}* '}';
-call ::= "call" func'('')'
+call ::= "call" func'(' add | nothing')'
 return ::= "return" add ';'
 break ::= "break"';'
 continue ::= "continue"';'

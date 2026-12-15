@@ -275,6 +275,7 @@ node_t* get_declaration_func(arr_tokens_context* context){
         link_nodes(func_node, NULL, declaration_node);
 
         node_t* var_node = get_var(context);
+        context->func_arr.arr[ind_of_func].param_name = var_node->val.var_name;
         link_nodes(declaration_node, var_node, NULL);
 
         if(ind_of_func < 0) return syntax_error("At the tokenization stage, the function was not added to the array");
@@ -332,12 +333,21 @@ node_t* get_call(arr_tokens_context* context){
     node_t* call_node =  _OP(CALL);
     context->ind_in_arr++;
 
-    node_t* func_node =  _FUNC(context->tokens.arr[context->ind_in_arr]->val.func_name);
+    char* func_name = context->tokens.arr[context->ind_in_arr]->val.func_name;
+    node_t* func_node =  _FUNC(func_name);
     context->ind_in_arr++;
     link_nodes(call_node, func_node, NULL);
 
     if(GETTYPE(context) != OP || GETOPTYPE(context) != OPBRACKET) return syntax_error("forget open bracket in function call");
     context->ind_in_arr++;
+
+    int ind_of_func = get_func_ind(context, func_name);
+    if(ind_of_func < 0) return syntax_error("_At the tokenization stage, the function was not added to the array");
+    if(context->func_arr.arr[ind_of_func].count_parameters == 1){
+        node_t* func_param = get_add(context);
+        link_nodes(call_node, NULL, func_param);
+    }
+
     if(GETTYPE(context) != OP || GETOPTYPE(context) != CLBRACKET) return syntax_error("forget close bracket in function call");
     context->ind_in_arr++;
 
