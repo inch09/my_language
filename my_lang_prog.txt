@@ -9,11 +9,7 @@ intf fact(int a){
 }
 
 intf recurs(int h){
-    int e = h;
-    int m = call recurs(h - 1);
-    int z = e * m;
-    int gg = 0;
-    return z;
+    return h;
 }
 
 intf r1(){
@@ -23,6 +19,8 @@ intf r1(){
 <start>
 int num = scanf;
 int res = call fact(num);
+int res1 = call recurs(3);
+printf(res1);
 printf(res);
 
 <end>

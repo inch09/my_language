@@ -30,6 +30,8 @@ bool is_func_recursive(node_t* node, compilation_context* context, const char* f
 int count_local_vars_of_func(node_t* node, compilation_context* context);
 
 void process_call_node(node_t* node, compilation_context* context);
+void process_call_recursive(node_t* node, compilation_context* context);
+void process_return_recursive_node(node_t* node, compilation_context* context);
 void process_return_node(node_t* node, compilation_context* context);
 node_t* find_return_function(node_t* node);
 int find_func_in_arr_of_func(compilation_context* context, const char* func_name);

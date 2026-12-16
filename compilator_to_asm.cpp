@@ -316,7 +316,6 @@ void process_declaration_func(node_t* node, compilation_context* context){
     node_t* func_node = node;
     char* func_name = node->val.func_name;
     bool is_recursive = is_func_recursive(func_node, context, func_name);
-    if(is_recursive) return process_declaration_recursive(node, context);
 
     fprintf(context->asm_file, ":%s\n", func_name);
 
