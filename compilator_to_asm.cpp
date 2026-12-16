@@ -316,6 +316,41 @@ void process_declaration_func(node_t* node, compilation_context* context){
     node_t* func_node = node;
     char* func_name = node->val.func_name;
     bool is_recursive = is_func_recursive(func_node, context, func_name);
+    if(is_recursive) return process_declaration_recursive(node, context);
+
+    fprintf(context->asm_file, ":%s\n", func_name);
+
+    if(is_node_have_left(func_node)) from_ast_to_asm(func_node->left, context);
+    else{
+        printf("problem with body of function %s\n", func_name);
+        assert(0);
+        return;
+    }
+    //тут потом будет обработка параметров
+    return;
+}
+//--------------------------------------------------
+void process_declaration_recursive(node_t* node, compilation_context* context){
+    assert(node);
+    assert(context);
+
+
+    if(get_node_type(node) != FUNC){
+        printf("error call process_declaration_func()");
+        assert(0);
+        return;
+    }
+
+
+    node_t* func_node = node;
+    char* func_name = node->val.func_name;
+    bool is_recursive = is_func_recursive(func_node, context, func_name);
+    if(!is_recursive){
+        printf("error call process_recursive_func()\n");
+        assert(0);
+        return;
+    }
+
     int ind_of_func = find_func_in_arr_of_func(context, func_name);
     int count_param = context->arr_of_func.arr[ind_of_func].count_parameters;
     if(is_recursive) {
@@ -423,6 +458,8 @@ void process_call_node(node_t* node, compilation_context* context){
     int  ind_of_func = find_func_in_arr_of_func(context, func_name);
     bool is_recursive = context->arr_of_func.arr[ind_of_func].is_recursive;
 
+    if(is_recursive) return process_call_recursive(node, context); 
+
     if(ind_of_func < 0){
         printf("function %s not found\n", func_name);
         assert(0);
@@ -430,14 +467,6 @@ void process_call_node(node_t* node, compilation_context* context){
     }
 
     if(context->arr_of_func.arr[ind_of_func].count_parameters == 0){        
-        if(is_recursive){
-            //увеличиваем счетчик вызовов на один
-            fprintf(context->asm_file, "PSHR CX\n");
-            fprintf(context->asm_file, "PUSH 1\n");
-            fprintf(context->asm_file, "ADD\n");
-            fprintf(context->asm_file, "POPR CX\n");
-        }
-
         fprintf(context->asm_file, "CALL %s\n", func_name);
         fprintf(context->asm_file, "PSHR BX\n"); // пушим значение возвращаемое функцией в стек
         return;
@@ -457,21 +486,6 @@ void process_call_node(node_t* node, compilation_context* context){
     fprintf(context->asm_file, "POPR AX\n");
     fprintf(context->asm_file, "POPM [AX]\n");
 
-    if(is_recursive){
-        //увеличиваем счетчик вызовов на один
-        fprintf(context->asm_file, "PSHR CX\n");
-        fprintf(context->asm_file, "PUSH 1\n");
-        fprintf(context->asm_file, "ADD\n");
-        fprintf(context->asm_file, "POPR CX\n");
-    }
-
-
-    if(is_recursive){
-        //тут мы пушим значение параметра в стек
-        fprintf(context->asm_file, "PUSH %d\n", ind_of_var);
-        fprintf(context->asm_file, "POPR AX\n");
-        fprintf(context->asm_file, "PSHM [AX]\n");
-    }
     fprintf(context->asm_file, "CALL %s\n", func_name);
     fprintf(context->asm_file, "PSHR BX\n"); // пушим значение возвращаемое функцией в стек
     //тут потом будет вызов с параметрфми!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -534,6 +548,11 @@ void process_call_recursive(node_t* node, compilation_context* context){
     fprintf(context->asm_file, "POPR CX\n");
     //увеличиваю СX на один
 
+    //присваиваем параметру значение
+    fprintf(context->asm_file, "PUSH %d\n", ind_of_param);
+    fprintf(context->asm_file, "POPR AX\n");
+    fprintf(context->asm_file, "POPM [AX]\n");
+
     fprintf(context->asm_file, "CALL %s\n", func_name);
     fprintf(context->asm_file, "PSHR BX\n");
 
@@ -571,13 +590,8 @@ void process_return_node(node_t* node, compilation_context* context){
 
     from_ast_to_asm(node->left, context);
     fprintf(context->asm_file, "POPR BX\n"); //возвращаем значение в BX
-    if(is_recursive){
-        //уменьшаем счетчик вызовов на один
-        fprintf(context->asm_file, "PSHR CX\n");
-        fprintf(context->asm_file, "PUSH 1\n");
-        fprintf(context->asm_file, "SUB\n");
-        fprintf(context->asm_file, "POPR CX\n");
-    }
+    if(is_recursive) return process_return_recursive_node(node, context);
+    
     fprintf(context->asm_file, "RET\n");
 
     //тут потом будет вызов с параметрфми!!!!!!!!!!!!!!!!!!!!!!!!!
