@@ -530,6 +530,7 @@ void process_call_recursive(node_t* node, compilation_context* context){
     //теперь все переменные локальные лежат в оперативке
     fprintf(context->asm_file, "PSHR CX\n");
     fprintf(context->asm_file, "PUSH 1\n");
+    fprintf(context->asm_file, "ADD\n");
     fprintf(context->asm_file, "POPR CX\n");
     //увеличиваю СX на один
 
@@ -577,6 +578,65 @@ void process_return_node(node_t* node, compilation_context* context){
         fprintf(context->asm_file, "SUB\n");
         fprintf(context->asm_file, "POPR CX\n");
     }
+    fprintf(context->asm_file, "RET\n");
+
+    //тут потом будет вызов с параметрфми!!!!!!!!!!!!!!!!!!!!!!!!!
+    return;
+}
+//--------------------------------------------------
+void process_return_recursive_node(node_t* node, compilation_context* context){
+    assert(node);
+    assert(context);
+    
+    node_t* return_func = find_return_function(node);
+    char* ret_func_name = return_func->val.func_name;
+    int ind_ret_func = find_func_in_arr_of_func(context, ret_func_name);
+    bool is_recursive = context->arr_of_func.arr[ind_ret_func].is_recursive;
+    if(!is_recursive){
+        printf("error call process_recursive_func()\n");
+        assert(0);
+        return;
+    }
+    
+
+
+    from_ast_to_asm(node->left, context);
+    fprintf(context->asm_file, "POPR BX\n"); //возвращаем значение в BX
+
+
+    char* param_name = context->arr_of_func.arr[ind_ret_func].param_name;
+    int ind_of_param = find_var_in_arr_of_var(context, param_name);
+
+    int count_local_vars = count_local_vars_of_func(return_func, context);
+    int sum_local_vars_and_params = count_local_vars + context->arr_of_func.arr[ind_of_param].count_parameters;
+
+    //уменьшаем счетчик вызовов на один
+    fprintf(context->asm_file, "PSHR CX\n");
+    fprintf(context->asm_file, "PUSH 1\n");
+    fprintf(context->asm_file, "SUB\n");
+    fprintf(context->asm_file, "POPR CX\n");
+
+    for(int i = 0; i < sum_local_vars_and_params; i++){
+        fprintf(context->asm_file, "PUSH %d\n", ind_ram_for_recurs);
+        fprintf(context->asm_file, "PUSH %d\n", sum_local_vars_and_params);
+        fprintf(context->asm_file, "PSHR CX\n");
+        fprintf(context->asm_file, "PUSH 1\n");
+        fprintf(context->asm_file, "SUB\n");
+        fprintf(context->asm_file, "MUL\n");
+        fprintf(context->asm_file, "PUSH %d", i);
+        fprintf(context->asm_file, "ADD\n");
+        fprintf(context->asm_file, "ADD\n");
+        fprintf(context->asm_file, "POPR AX\n");
+        //ищу индексы предыдущего стекового фрейма
+
+        //присваиваю переменным предыдущие значение перед вызовом
+        fprintf(context->asm_file, "PSHM [AX]\n");
+        fprintf(context->asm_file, "PUSH %d\n", ind_of_param + i);
+        fprintf(context->asm_file, "POPR AX\n");
+        fprintf(context->asm_file, "POPM [AX]\n");
+
+    }    
+
     fprintf(context->asm_file, "RET\n");
 
     //тут потом будет вызов с параметрфми!!!!!!!!!!!!!!!!!!!!!!!!!
