@@ -12,6 +12,7 @@ intf recurs(int h){
     int e = h;
     int m = call recurs(h - 1);
     int z = e * m;
+    int gg = 0;
     return z;
 }
 

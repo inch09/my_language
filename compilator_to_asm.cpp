@@ -358,46 +358,17 @@ bool is_func_recursive(node_t* node, compilation_context* context, const char* f
     assert(context);
     assert(func_name);
     if(node == NULL) return false;
-    printf("1\n");
-
-    static int num_of_call = 0;
-    num_of_call++;
-
-    if(num_of_call == 1){
-        if(get_node_type(node) != FUNC){
-        printf("error call is_func_recursive()");
-        assert(0);
-        return false;
-        }
-    }
-
-    if(num_of_call > 1 && get_node_type(node) == FUNC && strcmp(node->val.func_name, func_name) == 0){
-        printf("2222, <%s>, <%s>\n", node->val.func_name, func_name);
-        if(num_of_call == 1){
-            num_of_call = 0;
-        }
+    
+    if(get_node_type(node) == OP &&  get_node_op_type(node) == CALL &&
+       strcmp(node->left->val.func_name, func_name) == 0){
         return true;
     }
 
     bool is_left_recursive = is_func_recursive(node->left, context, func_name);
-    if(is_left_recursive){
-        if(num_of_call == 1){
-            num_of_call = 0;
-        }
-        return true;
-    }
+    if(is_left_recursive) return true;
 
     bool is_right_recursive = is_func_recursive(node->right, context, func_name);
-    if(is_right_recursive){
-        if(num_of_call == 1){
-            num_of_call = 0;
-        }
-        return true;
-    }
-
-    if(num_of_call == 1){
-        num_of_call = 0;
-    }
+    if(is_right_recursive) return true;
     
     return false;
 }
