@@ -5,7 +5,7 @@
 #include <string.h>
 #include <assert.h>
 //----------------------------------------------------------
-const int ind_ram_for_recurs = 500;
+const int ind_ram_for_recurs = 340;
 //регистр CX будет отвечать за номер вызова рекурсивной функции
 //----------------------------------------------------------
 
@@ -316,6 +316,10 @@ void process_declaration_func(node_t* node, compilation_context* context){
     node_t* func_node = node;
     char* func_name = node->val.func_name;
     bool is_recursive = is_func_recursive(func_node, context, func_name);
+    int ind_of_func = find_func_in_arr_of_func(context, func_name);
+    
+    if(is_recursive) context->arr_of_func.arr[ind_of_func].is_recursive = true;
+    else context->arr_of_func.arr[ind_of_func].is_recursive = false;
 
     fprintf(context->asm_file, ":%s\n", func_name);
 
@@ -420,6 +424,7 @@ int count_local_vars_of_func(node_t* node, compilation_context* context){
     int count_vars = 0;
     node_t* current_node = node->left;
     while(true){
+        if(current_node == NULL) break;
         if(is_node_have_left(current_node)){
             if(get_node_type(current_node->left) == OP && get_node_op_type(current_node->left) == DECLARATION){
                 count_vars++;
@@ -457,8 +462,10 @@ void process_call_node(node_t* node, compilation_context* context){
     int  ind_of_func = find_func_in_arr_of_func(context, func_name);
     bool is_recursive = context->arr_of_func.arr[ind_of_func].is_recursive;
 
-    if(is_recursive) return process_call_recursive(node, context); 
-
+    if(is_recursive){
+        bool is_ext_call = is_ext_call_recursive(node, context, func_name);
+        if(!is_ext_call )return process_call_recursive(node, context); 
+    }
     if(ind_of_func < 0){
         printf("function %s not found\n", func_name);
         assert(0);
@@ -495,6 +502,8 @@ void process_call_recursive(node_t* node, compilation_context* context){
     assert(node);
     assert(context);
 
+    printf("recursive\n");
+
     node_t* func_node = node->left;
     char* func_name = func_node->val.func_name;
 
@@ -522,6 +531,12 @@ void process_call_recursive(node_t* node, compilation_context* context){
 
     int count_local_vars = count_local_vars_of_func(func_node, context);
     int sum_local_vars_and_params = count_local_vars + context->arr_of_func.arr[ind_of_func].count_parameters;
+
+    node_t* call_node = node;
+
+    //проверка на первый вызов
+    //нужно будет потом уникальную метку сделать, сейчас расчитано только на один вызов
+
     for(int i = 0; i < sum_local_vars_and_params; i++){
         fprintf(context->asm_file, "PUSH %d\n", ind_of_param + i);
         fprintf(context->asm_file, "POPR AX\n");
@@ -532,30 +547,65 @@ void process_call_recursive(node_t* node, compilation_context* context){
         fprintf(context->asm_file, "PUSH %d\n", sum_local_vars_and_params);
         fprintf(context->asm_file, "PSHR CX\n");
         fprintf(context->asm_file, "MUL\n");
-        fprintf(context->asm_file, "PUSH %d", i);
+        fprintf(context->asm_file, "PUSH %d\n", i);
         fprintf(context->asm_file, "ADD\n");
         fprintf(context->asm_file, "ADD\n");
         fprintf(context->asm_file, "POPR AX\n");
         fprintf(context->asm_file, "PSHR DX\n");
-        fprintf(context->asm_file, "POPR [AX]\n");
+        fprintf(context->asm_file, "POPM [AX]\n");
         //это я в оперативку положил переменную с учетом номера вызова функции
     }
+    // //присваиваем параметру значение
+    // fprintf(context->asm_file, "PUSH %d\n", ind_of_param);
+    // fprintf(context->asm_file, "POPR AX\n");
+    // fprintf(context->asm_file, "POPM [AX]\n");
+
+
     //теперь все переменные локальные лежат в оперативке
+
     fprintf(context->asm_file, "PSHR CX\n");
     fprintf(context->asm_file, "PUSH 1\n");
     fprintf(context->asm_file, "ADD\n");
     fprintf(context->asm_file, "POPR CX\n");
     //увеличиваю СX на один
-
-    //присваиваем параметру значение
+    
+    from_ast_to_asm(node->right, context);
+    //тут мы присваиваем нашему параметру значение
     fprintf(context->asm_file, "PUSH %d\n", ind_of_param);
     fprintf(context->asm_file, "POPR AX\n");
     fprintf(context->asm_file, "POPM [AX]\n");
+
 
     fprintf(context->asm_file, "CALL %s\n", func_name);
     fprintf(context->asm_file, "PSHR BX\n");
 
     return;
+}
+//--------------------------------------------------
+bool is_ext_call_recursive(node_t* node, compilation_context* context, const char* func_name){
+    assert(node);
+    assert(context);
+    assert(func_name);
+
+    if(get_node_type(node) != OP || get_node_op_type(node) != CALL){
+         printf("error call is_first_call_func()\n");
+        assert(0);
+        return false;   
+    }
+
+    node_t* current_node = node;
+    while(true){
+        if(get_node_type(current_node) == FUNC){
+            if(strcmp(func_name, current_node->val.func_name) == 0){
+                return false;
+            }
+            return true;
+        }
+
+        if(!is_node_have_parent(current_node)) break;
+        current_node = current_node->parent;
+    }
+    return true;
 }
 //--------------------------------------------------
 void process_return_node(node_t* node, compilation_context* context){
@@ -621,7 +671,7 @@ void process_return_recursive_node(node_t* node, compilation_context* context){
     int ind_of_param = find_var_in_arr_of_var(context, param_name);
 
     int count_local_vars = count_local_vars_of_func(return_func, context);
-    int sum_local_vars_and_params = count_local_vars + context->arr_of_func.arr[ind_of_param].count_parameters;
+    int sum_local_vars_and_params = count_local_vars + context->arr_of_func.arr[ind_ret_func].count_parameters;
 
     //уменьшаем счетчик вызовов на один
     fprintf(context->asm_file, "PSHR CX\n");
@@ -636,7 +686,7 @@ void process_return_recursive_node(node_t* node, compilation_context* context){
         fprintf(context->asm_file, "PUSH 1\n");
         fprintf(context->asm_file, "SUB\n");
         fprintf(context->asm_file, "MUL\n");
-        fprintf(context->asm_file, "PUSH %d", i);
+        fprintf(context->asm_file, "PUSH %d\n", i);
         fprintf(context->asm_file, "ADD\n");
         fprintf(context->asm_file, "ADD\n");
         fprintf(context->asm_file, "POPR AX\n");
@@ -852,6 +902,8 @@ void process_end_node(node_t* node, compilation_context* context){
 void process_print_node(node_t* node, compilation_context* context){
     assert(node);
     assert(context);
+
+    printf("print\n");
 
     if(get_node_type(node) != OP || get_node_op_type(node) != PRINT){
         printf("error call process_print_node()");

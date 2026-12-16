@@ -1,34 +1,19 @@
-intf fact(int a){ 
-    int n = 1;
-    int factorial = 1;
-    while(a + 1 - n){
-        factorial = factorial * n;
-        n = n + 1; 
-    }
-    return factorial;
-}
+
 
 intf recurs(int h){
-    int a1 = 0;
-    printf(a1);
+    int a1 = 1;
+    printf(h);
     int factor = 1; 
-    if(h - 1){
-        return 3;
+    if(1 - h){
+        return 1;
     }
     a1 = call recurs(h - 1);
     factor = h * a1;
     return factor;
 }
 
-intf r1(){
-    return 1;
-}
 
 <start>
-int num = scanf;
-int res = call fact(num);
-int res1 = call recurs(7);
-printf(res1);
+int res= call recurs(2);
 printf(res);
-
 <end>
