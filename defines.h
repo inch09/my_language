@@ -59,6 +59,7 @@ struct function{
     char* name;
     char* param_name;
     int count_parameters;
+    int count_local_vars;
     bool is_recursive;
 };
 //-----------------------------------------------------------------

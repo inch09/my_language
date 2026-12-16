@@ -15,6 +15,10 @@ intf recurs(int h){
     return z;
 }
 
+intf r1(){
+    return 1;
+}
+
 <start>
 int num = scanf;
 int res = call fact(num);

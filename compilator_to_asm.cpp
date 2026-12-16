@@ -318,7 +318,10 @@ void process_declaration_func(node_t* node, compilation_context* context){
     bool is_recursive = is_func_recursive(func_node, context, func_name);
     int ind_of_func = find_func_in_arr_of_func(context, func_name);
     int count_param = context->arr_of_func.arr[ind_of_func].count_parameters;
-    if(is_recursive) context->arr_of_func.arr[ind_of_func].is_recursive = true;
+    if(is_recursive) {
+        context->arr_of_func.arr[ind_of_func].is_recursive = true;
+        context->arr_of_func.arr[ind_of_func].count_local_vars = count_local_vars_of_func(func_node, context);
+    }
     else context->arr_of_func.arr[ind_of_func].is_recursive = false;
 
     fprintf(context->asm_file, ":%s\n", func_name);
@@ -397,6 +400,32 @@ bool is_func_recursive(node_t* node, compilation_context* context, const char* f
     }
     
     return false;
+}
+//--------------------------------------------------
+int count_local_vars_of_func(node_t* node, compilation_context* context){
+    assert(node);
+    assert(context);
+
+    if(get_node_type(node) != FUNC){
+        printf("error call count_local_vars_of_func()");
+        assert(0);
+        return false;
+    }   
+
+    int count_vars = 0;
+    node_t* current_node = node->left;
+    while(true){
+        if(is_node_have_left(current_node)){
+            if(get_node_type(current_node->left) == OP && get_node_op_type(current_node->left) == DECLARATION){
+                count_vars++;
+            }
+        }
+        if(is_node_have_right(current_node)) current_node = current_node->right;
+        else break;
+    }
+
+    printf("count = %d\n", count_vars);
+    return count_vars;
 }
 //--------------------------------------------------
 void process_call_node(node_t* node, compilation_context* context){

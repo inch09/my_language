@@ -27,6 +27,7 @@ void process_declaration_node(node_t* node, compilation_context* context);
 void process_declaration_var(node_t* node, compilation_context* context);
 void process_declaration_func(node_t* node, compilation_context* context);
 bool is_func_recursive(node_t* node, compilation_context* context, const char* func_name);
+int count_local_vars_of_func(node_t* node, compilation_context* context);
 
 void process_call_node(node_t* node, compilation_context* context);
 void process_return_node(node_t* node, compilation_context* context);

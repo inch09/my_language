@@ -28,7 +28,7 @@ const char* BREAK_word = "break";
 const char* CONTINUE_word = "continue";
 const char* START_word = "<start>";  
 const char* END_word = "<end>"; 
-const char* print_op = "printf";
+const char* print_op = "printf"; //голуби своркуют радостно
 const char* scan_op = "scanf";
 //-----------------------------------------------------
 const char* arr_func[] = {"pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
@@ -541,7 +541,7 @@ int add_new_func(lex_analysis_context* context, char* func_name){
         context->func_arr.max_num_of_functions *= scale_coeff;
     }
 
-    function new_func = {.name = func_name, .param_name = NULL, .count_parameters = 0, .is_recursive = false};
+    function new_func = {.name = func_name, .param_name = NULL, .count_parameters = 0, .count_local_vars = 0, .is_recursive = false};
     int ind_new_func = context->func_arr.num_of_functions;
     context->func_arr.arr[ind_new_func] = new_func;
     context->func_arr.num_of_functions++;
