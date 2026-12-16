@@ -1,5 +1,4 @@
 
-
 intf recurs(int h){
     int a1 = 1;
     printf(h);
@@ -14,6 +13,6 @@ intf recurs(int h){
 
 
 <start>
-int res= call recurs(2);
+int res= call recurs(4);
 printf(res);
 <end>

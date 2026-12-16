@@ -318,7 +318,10 @@ void process_declaration_func(node_t* node, compilation_context* context){
     bool is_recursive = is_func_recursive(func_node, context, func_name);
     int ind_of_func = find_func_in_arr_of_func(context, func_name);
     
-    if(is_recursive) context->arr_of_func.arr[ind_of_func].is_recursive = true;
+    if(is_recursive){
+        context->arr_of_func.arr[ind_of_func].is_recursive = true;
+        context->arr_of_func.arr[ind_of_func].count_local_vars = count_local_vars_of_func(func_node, context);
+    }
     else context->arr_of_func.arr[ind_of_func].is_recursive = false;
 
     fprintf(context->asm_file, ":%s\n", func_name);
@@ -464,7 +467,13 @@ void process_call_node(node_t* node, compilation_context* context){
 
     if(is_recursive){
         bool is_ext_call = is_ext_call_recursive(node, context, func_name);
-        if(!is_ext_call )return process_call_recursive(node, context); 
+        if(!is_ext_call ) return process_call_recursive(node, context);
+         
+        fprintf(context->asm_file, "PSHR CX\n");
+        fprintf(context->asm_file, "PUSH 1\n");
+        fprintf(context->asm_file, "ADD\n");
+        fprintf(context->asm_file, "POPR CX\n");
+        //увеличиваю СX на один
     }
     if(ind_of_func < 0){
         printf("function %s not found\n", func_name);
@@ -529,7 +538,7 @@ void process_call_recursive(node_t* node, compilation_context* context){
     char* param_name = context->arr_of_func.arr[ind_of_func].param_name;
     int ind_of_param = find_var_in_arr_of_var(context, param_name);
 
-    int count_local_vars = count_local_vars_of_func(func_node, context);
+    int count_local_vars = context->arr_of_func.arr[ind_of_func].count_local_vars;
     int sum_local_vars_and_params = count_local_vars + context->arr_of_func.arr[ind_of_func].count_parameters;
 
     node_t* call_node = node;
@@ -670,7 +679,7 @@ void process_return_recursive_node(node_t* node, compilation_context* context){
     char* param_name = context->arr_of_func.arr[ind_ret_func].param_name;
     int ind_of_param = find_var_in_arr_of_var(context, param_name);
 
-    int count_local_vars = count_local_vars_of_func(return_func, context);
+    int count_local_vars = context->arr_of_func.arr[ind_ret_func].count_local_vars;
     int sum_local_vars_and_params = count_local_vars + context->arr_of_func.arr[ind_ret_func].count_parameters;
 
     //уменьшаем счетчик вызовов на один
@@ -683,8 +692,8 @@ void process_return_recursive_node(node_t* node, compilation_context* context){
         fprintf(context->asm_file, "PUSH %d\n", ind_ram_for_recurs);
         fprintf(context->asm_file, "PUSH %d\n", sum_local_vars_and_params);
         fprintf(context->asm_file, "PSHR CX\n");
-        fprintf(context->asm_file, "PUSH 1\n");
-        fprintf(context->asm_file, "SUB\n");
+        // fprintf(context->asm_file, "PUSH 1\n");
+        // fprintf(context->asm_file, "SUB\n");
         fprintf(context->asm_file, "MUL\n");
         fprintf(context->asm_file, "PUSH %d\n", i);
         fprintf(context->asm_file, "ADD\n");
