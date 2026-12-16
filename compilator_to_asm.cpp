@@ -236,7 +236,7 @@ void process_if_node(node_t* node, compilation_context* context){
     context->count_of_if++;
 
     fprintf(context->asm_file, "PUSH 0\n");
-    fprintf(context->asm_file, "JE end_of_if_%zu\n", count_of_if);
+    fprintf(context->asm_file, "JBE end_of_if_%zu\n", count_of_if);
 
     if(is_node_have_right(node)) from_ast_to_asm(node->right, context);
     else{
@@ -763,7 +763,7 @@ void process_while_node(node_t* node, compilation_context* context){
     } 
 
     fprintf(context->asm_file, "PUSH 0\n");
-    fprintf(context->asm_file, "JE end_of_while_%zu\n", count_of_while);
+    fprintf(context->asm_file, "JBE end_of_while_%zu\n", count_of_while);
 
     if(is_node_have_right(node)) from_ast_to_asm(node->right, context);
     else{
