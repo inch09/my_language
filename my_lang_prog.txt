@@ -1,18 +1,30 @@
 
-intf recurs(int h){
-    int a1 = 1;
-    printf(h);
-    int factor = 1; 
-    if(1 - h){
+intf factorial(int number){
+    int var1 = 1;
+    //printf(h);//
+    int fact = 1; 
+    if(1 - number){
         return 1;
     }
-    a1 = call recurs(h - 1);
-    factor = h * a1;
-    return factor;
+    var1 = call factorial(number - 1);
+    fact = number * var1;
+    return fact;
+}
+
+intf fibbonaci(int param){
+    int add1 = 1;
+    int add2 = 1;
+    if(3 - param){
+        return 1;
+    }
+    add1 = call fibbonaci(param - 1);
+    add2 = call fibbonaci(param - 2);
+    return add1 + add2;
 }
 
 
 <start>
-int res= call recurs(4);
+int num = scanf;
+int res= call fibbonaci(num);
 printf(res);
 <end>
