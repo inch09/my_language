@@ -9,7 +9,7 @@ node_t* get_general(arr_tokens_context* context){
     assert(context);
     context->ind_in_arr = 0;
     if(context->tokens.count_tokens <= 0) return syntax_error("zero tokens");
-    if(GETTYPE(context) != OP && GETTYPE(context) != FUNC) return syntax_error("first token is not op or func");
+    if(GETTYPE != OP && GETTYPE != FUNC) return syntax_error("first token is not op or func");
 
     node_t* global_connect_node = _OP(CONNECT_NODE);
     node_t* current_connect_node = global_connect_node;
@@ -36,14 +36,13 @@ node_t* get_general(arr_tokens_context* context){
 //-----------------------------------------------------------
 node_t* get_add(arr_tokens_context* context){
     assert(context);
-    //if(GETTYPE(context) != OP) return syntax_error("error call get_add()");
+    //if(GETTYPE != OP) return syntax_error("error call get_add()");
 
     node_t* general_add_node = get_mul(context);
-    while(GETOPTYPE(context) == ADD ||
-          GETOPTYPE(context) == SUB){
+    while(GETOPTYPE == ADD || GETOPTYPE == SUB){
 
         node_t* op_node = NULL;
-        if(GETOPTYPE(context) == ADD) op_node = _OP(ADD);
+        if(GETOPTYPE == ADD) op_node = _OP(ADD);
         else op_node = _OP(SUB);
         context->ind_in_arr++;
 
@@ -57,14 +56,13 @@ node_t* get_add(arr_tokens_context* context){
 //-----------------------------------------------------------
 node_t* get_mul(arr_tokens_context* context){
     assert(context);
-    //if(GETTYPE(context) != OP) return syntax_error("error call get_mul()");
+    //if(GETTYPE != OP) return syntax_error("error call get_mul()");
 
     node_t* general_mul_node = get_prior(context);
-    while(GETOPTYPE(context) == MUL ||
-          GETOPTYPE(context) == DIV){
+    while(GETOPTYPE == MUL || GETOPTYPE == DIV){
 
         node_t* op_node = NULL;
-        if(GETOPTYPE(context) == MUL) op_node = _OP(MUL);
+        if(GETOPTYPE == MUL) op_node = _OP(MUL);
         else op_node = _OP(DIV);
         context->ind_in_arr++;
 
@@ -79,16 +77,16 @@ node_t* get_mul(arr_tokens_context* context){
 node_t* get_prior(arr_tokens_context* context){
     assert(context);
 
-    if(GETOPTYPE(context) == OPBRACKET){
+    if(GETOPTYPE == OPBRACKET){
         context->ind_in_arr++;
         node_t* add_node = get_add(context);
-        if(GETOPTYPE(context) != CLBRACKET) return syntax_error("forget close bracket in prior add_node");
+        if(GETOPTYPE != CLBRACKET) return syntax_error("forget close bracket in prior add_node");
         context->ind_in_arr++;
         return add_node;
     }
-    if(GETTYPE(context) == NUM) return get_num(context);
-    if(GETTYPE(context) == VAR) return get_var(context);
-    if(GETTYPE(context) == OP && GETOPTYPE(context) == SQRT) return get_sqrt(context);
+    if(GETTYPE == NUM) return get_num(context);
+    if(GETTYPE == VAR) return get_var(context);
+    if(GETTYPE == OP && GETOPTYPE == SQRT) return get_sqrt(context);
 
     return syntax_error("unknown type of prior");
 }
@@ -96,8 +94,7 @@ node_t* get_prior(arr_tokens_context* context){
 node_t* get_num(arr_tokens_context* context){
     assert(context);
 
-    if(GETTYPE(context) != NUM) return syntax_error("error call get_num()");
-
+    if(GETTYPE != NUM) return syntax_error("error call get_num()");
     node_t* num_node = _NUM(context->tokens.arr[context->ind_in_arr]->val.num);
     context->ind_in_arr++;
 
@@ -107,8 +104,7 @@ node_t* get_num(arr_tokens_context* context){
 node_t* get_var(arr_tokens_context* context){
     assert(context);
 
-    if(GETTYPE(context) != VAR) return syntax_error("error call get_var()");
-
+    if(GETTYPE != VAR) return syntax_error("error call get_var()");
     node_t* var_node = _VAR(context->tokens.arr[context->ind_in_arr]->val.var_name);
     context->ind_in_arr++;
 
@@ -117,17 +113,17 @@ node_t* get_var(arr_tokens_context* context){
 //-----------------------------------------------------------
 node_t* get_sqrt(arr_tokens_context* context){
     assert(context);
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != SQRT) return syntax_error("error call get_sqrt()");
+    if(GETTYPE != OP || GETOPTYPE != SQRT) return syntax_error("error call get_sqrt()");
     node_t* sqrt_node =  _OP(SQRT);
     context->ind_in_arr++;
 
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != OPBRACKET) return syntax_error("forget open bracket after sqrt");
+    if(GETTYPE != OP || GETOPTYPE != OPBRACKET) return syntax_error("forget open bracket after sqrt");
     context->ind_in_arr++;
 
     node_t* add_node = get_add(context);
     link_nodes(sqrt_node, add_node, NULL);
 
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != CLBRACKET) return syntax_error("forget close bracket after sqrt");
+    if(GETTYPE != OP || GETOPTYPE != CLBRACKET) return syntax_error("forget close bracket after sqrt");
     context->ind_in_arr++;
 
 
@@ -137,34 +133,34 @@ node_t* get_sqrt(arr_tokens_context* context){
 node_t* get_op(arr_tokens_context* context){
     assert(context);
 
-    if(GETTYPE(context) == VAR) return get_assign(context);
+    if(GETTYPE == VAR) return get_assign(context);
 
-    if(GETTYPE(context) != OP) return syntax_error("it is no operation");
-    if(GETOPTYPE(context) == IF) return get_if(context);
-    if(GETOPTYPE(context) == DECLARATION){
+    if(GETTYPE != OP) return syntax_error("it is no operation");
+    if(GETOPTYPE == IF) return get_if(context);
+    if(GETOPTYPE == DECLARATION){
         context->ind_in_arr++;
-        if(GETTYPE(context) == VAR){
+        if(GETTYPE == VAR){
             context->ind_in_arr--;
             return get_declaration_var(context);
         }
-        else if(GETTYPE(context) == FUNC){
+        else if(GETTYPE == FUNC){
             context->ind_in_arr--;
             return get_declaration_func(context);
         }
         else return syntax_error("unknown type_of_declaration");
     }
-    if(GETOPTYPE(context) == CALL) return get_call(context);
-    if(GETOPTYPE(context) == RETURN) return get_return(context);
-    if(GETOPTYPE(context) == WHILE) return get_while(context);
-    if(GETOPTYPE(context) == BREAK) return get_break(context);
-    if(GETOPTYPE(context) == CONTINUE) return get_continue(context);
-    if(GETOPTYPE(context) == START) return get_start(context);
-    if(GETOPTYPE(context) == END) return get_end(context);
-    if(GETOPTYPE(context) == PRINT) return get_print(context);
+    if(GETOPTYPE == CALL) return get_call(context);
+    if(GETOPTYPE == RETURN) return get_return(context);
+    if(GETOPTYPE == WHILE) return get_while(context);
+    if(GETOPTYPE == BREAK) return get_break(context);
+    if(GETOPTYPE == CONTINUE) return get_continue(context);
+    if(GETOPTYPE == START) return get_start(context);
+    if(GETOPTYPE == END) return get_end(context);
+    if(GETOPTYPE == PRINT) return get_print(context);
 
 
 
-    if(GETOPTYPE(context) == CLBRACE) printf("<%d>\n", context->ind_in_arr);
+    if(GETOPTYPE == CLBRACE) printf("<%d>\n", context->ind_in_arr);
     syntax_error("unknown type of oper");
     return NULL;
 }
@@ -172,22 +168,21 @@ node_t* get_op(arr_tokens_context* context){
 node_t* get_if(arr_tokens_context* context){
     assert(context);
 
-    if(GETOPTYPE(context) != IF) return syntax_error("error call get_if()");
-    printf("<%d, %zu>\n", context->ind_in_arr, context->tokens.count_tokens);
-
+    if(GETOPTYPE != IF) return syntax_error("error call get_if()");
+    //printf("<%d, %zu>\n", context->ind_in_arr, context->tokens.count_tokens);
 
     node_t* if_node = _OP(IF);
     context->ind_in_arr++;
     
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != OPBRACKET) return syntax_error("forget open bracket in condition if");
+    if(GETTYPE != OP || GETOPTYPE != OPBRACKET) return syntax_error("forget open bracket in condition if");
     context->ind_in_arr++;
 
     node_t* condition_node = get_comparison(context);
     
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != CLBRACKET) return syntax_error("forget close bracket in condition if");
+    if(GETTYPE != OP || GETOPTYPE != CLBRACKET) return syntax_error("forget close bracket in condition if");
     context->ind_in_arr++;
 
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != OPBRACE) return syntax_error("forget open brace in argument if");
+    if(GETTYPE != OP || GETOPTYPE != OPBRACE) return syntax_error("forget open brace in argument if");
     context->ind_in_arr++;
 
     node_t* arg_if = get_op(context);
@@ -199,7 +194,7 @@ node_t* get_if(arr_tokens_context* context){
     set_node_parent(arg_if, general_connect_node);
 
 
-    while(GETTYPE(context) != OP || GETOPTYPE(context) != CLBRACE){
+    while(GETTYPE != OP || GETOPTYPE != CLBRACE){
         node_t* new_connect_node = _OP(CONNECT_NODE);
         set_node_right(current_connect_node, new_connect_node);
         set_node_parent(new_connect_node, current_connect_node);
@@ -208,12 +203,11 @@ node_t* get_if(arr_tokens_context* context){
 
         set_node_left(new_connect_node, new_node);
         set_node_parent(new_node, new_connect_node);
-
         current_connect_node = new_connect_node;   
     }
 
-    printf("<%d, %zu>\n", context->ind_in_arr, context->tokens.count_tokens);
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != CLBRACE) return syntax_error("forget close brace in argument if");
+    //printf("<%d, %zu>\n", context->ind_in_arr, context->tokens.count_tokens);
+    if(GETTYPE != OP || GETOPTYPE != CLBRACE) return syntax_error("forget close brace in argument if");
     context->ind_in_arr++;
 
 
@@ -224,22 +218,22 @@ node_t* get_assign(arr_tokens_context* context){
     assert(context);
 
     //TODO getValue()
-    if(GETTYPE(context) != VAR) return syntax_error("error call get_assign()");
+    if(GETTYPE != VAR) return syntax_error("error call get_assign()");
     node_t* var_node = get_var(context);
     
-    if(GETOPTYPE(context) != ASSIGN) return syntax_error("forget symb of assignment");
+    if(GETOPTYPE != ASSIGN) return syntax_error("forget symb of assignment");
     node_t* assign_node = _OP(ASSIGN);
     context->ind_in_arr++;
-    printf("<%s>, <%d>\n", var_node->val.var_name, assign_node->val.oper_type);
+    // printf("<%s>, <%d>\n", var_node->val.var_name, assign_node->val.oper_type);
 
     node_t* arg_of_assign = NULL;
-    if(GETTYPE(context) == OP && GETOPTYPE(context) == CALL) arg_of_assign = get_call(context);
-    else if(GETTYPE(context) == OP && GETOPTYPE(context) == SCAN) arg_of_assign = get_scan(context);
+    if(GETTYPE == OP && GETOPTYPE == CALL) arg_of_assign = get_call(context);
+    else if(GETTYPE == OP && GETOPTYPE == SCAN) arg_of_assign = get_scan(context);
     else arg_of_assign = get_add(context);
     //printf("arg = %d\n", arg_of_assign->val.num);    
     link_nodes(assign_node, var_node, arg_of_assign);
 
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != SEPAR) return syntax_error("forget separation symbol in assignment");
+    if(GETTYPE != OP || GETOPTYPE != SEPAR) return syntax_error("forget separation symbol in assignment");
     context->ind_in_arr++;
     return assign_node;
 }
@@ -247,20 +241,20 @@ node_t* get_assign(arr_tokens_context* context){
 node_t* get_declaration_var(arr_tokens_context* context){
     assert(context);
 
-    if(GETOPTYPE(context) != DECLARATION) return syntax_error("error call get_declaration_var()");
+    if(GETOPTYPE != DECLARATION) return syntax_error("error call get_declaration_var()");
     node_t* declaration_node = _OP(DECLARATION);
     context->ind_in_arr++;
 
-    if(GETTYPE(context) != VAR) return syntax_error("declaration without var");
+    if(GETTYPE != VAR) return syntax_error("declaration without var");
     node_t* var_node =  get_var(context);
 
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != ASSIGN) return syntax_error("declaration without initialization is prohibited");
+    if(GETTYPE != OP || GETOPTYPE != ASSIGN) return syntax_error("declaration without initialization is prohibited");
     node_t* assign_node = _OP(ASSIGN);
     context->ind_in_arr++;
 
     node_t* value_of_declaration = NULL;
-    if(GETTYPE(context) == OP && GETOPTYPE(context) == CALL) value_of_declaration = get_call(context);
-    else if(GETTYPE(context) == OP && GETOPTYPE(context) == SCAN) value_of_declaration = get_scan(context);
+    if(GETTYPE == OP && GETOPTYPE == CALL) value_of_declaration = get_call(context);
+    else if(GETTYPE == OP && GETOPTYPE == SCAN) value_of_declaration = get_scan(context);
     else value_of_declaration = get_add(context);
 
     link_nodes(assign_node, var_node, value_of_declaration);
@@ -270,7 +264,7 @@ node_t* get_declaration_var(arr_tokens_context* context){
 
 
 
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != SEPAR) return syntax_error("forget separation symbol in declaration");
+    if(GETTYPE != OP || GETOPTYPE != SEPAR) return syntax_error("forget separation symbol in declaration");
     context->ind_in_arr++;
     
     return declaration_node;
@@ -279,24 +273,24 @@ node_t* get_declaration_var(arr_tokens_context* context){
 node_t* get_declaration_func(arr_tokens_context* context){
     assert(context);
 
-    if(GETOPTYPE(context) != DECLARATION) return syntax_error("error call get_declaration_func()");
+    if(GETOPTYPE != DECLARATION) return syntax_error("error call get_declaration_func()");
     node_t* declaration_node = _OP(DECLARATION);
     context->ind_in_arr++;
 
-    if(GETTYPE(context) != FUNC) return syntax_error("declaration func without name");
+    if(GETTYPE != FUNC) return syntax_error("declaration func without name");
 
-    char* func_name = context->tokens.arr[context->ind_in_arr]->val.func_name;//current_name or current_token
+    char* func_name = CUR_FUNC_NAME;//current_name or current_token
     node_t* func_node =  _FUNC(func_name);
     context->ind_in_arr++;
     link_nodes(declaration_node, func_node, NULL);
 
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != OPBRACKET) return syntax_error("declaration func without open bracket");
+    if(GETTYPE != OP || GETOPTYPE != OPBRACKET) return syntax_error("declaration func without open bracket");
     context->ind_in_arr++;
 
     //пока один параметр
 
     int ind_of_func = get_func_ind(context, func_name);
-    if(GETTYPE(context) == OP && GETOPTYPE(context) == DECLARATION){
+    if(GETTYPE == OP && GETOPTYPE == DECLARATION){
         node_t* declaration_node = _OP(DECLARATION);
         context->ind_in_arr++;
         link_nodes(func_node, NULL, declaration_node);
@@ -312,9 +306,9 @@ node_t* get_declaration_func(arr_tokens_context* context){
         context->func_arr.arr[ind_of_func].count_parameters = 0;
     }
 
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != CLBRACKET) return syntax_error("declaration func without close bracket");
+    if(GETTYPE != OP || GETOPTYPE != CLBRACKET) return syntax_error("declaration func without close bracket");
     context->ind_in_arr++;
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != OPBRACE) return syntax_error("declaration func without open brace");
+    if(GETTYPE != OP || GETOPTYPE != OPBRACE) return syntax_error("declaration func without open brace");
     context->ind_in_arr++;
 
     node_t* global_connect_node = _OP(CONNECT_NODE);
@@ -323,12 +317,12 @@ node_t* get_declaration_func(arr_tokens_context* context){
     node_t* current_connect_node = global_connect_node;
 
     //without param dsl
-    while((GETTYPE(context) != OP || GETOPTYPE(context) != CLBRACE)){
+    while((GETTYPE != OP || GETOPTYPE != CLBRACE)){
         node_t* node = NULL;
         node_t* new_connect_node = _OP(CONNECT_NODE);
-        if(GETTYPE(context) == OP && GETOPTYPE(context) == DECLARATION){
+        if(GETTYPE == OP && GETOPTYPE == DECLARATION){
             context->ind_in_arr++;
-            if(GETTYPE(context) == FUNC) return syntax_error("You cannot declare a function within the body of another function");
+            if(GETTYPE == FUNC) return syntax_error("You cannot declare a function within the body of another function");
             else context->ind_in_arr--;
         }
         node = get_op(context);
@@ -336,7 +330,7 @@ node_t* get_declaration_func(arr_tokens_context* context){
         current_connect_node = new_connect_node;
     }
 
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != CLBRACE) return syntax_error("forget close brace in func declaration");
+    if(GETTYPE != OP || GETOPTYPE != CLBRACE) return syntax_error("forget close brace in func declaration");
     context->ind_in_arr++;
     
     return declaration_node;
@@ -357,16 +351,16 @@ int get_func_ind(arr_tokens_context* context, const char* func_name){
 //-----------------------------------------------------------
 node_t* get_call(arr_tokens_context* context){
     assert(context);
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != CALL) return syntax_error("error call get_call()");
+    if(GETTYPE != OP || GETOPTYPE != CALL) return syntax_error("error call get_call()");
     node_t* call_node =  _OP(CALL);
     context->ind_in_arr++;
 
-    char* func_name = context->tokens.arr[context->ind_in_arr]->val.func_name;
+    char* func_name = CUR_FUNC_NAME;
     node_t* func_node =  _FUNC(func_name);
     context->ind_in_arr++;
     link_nodes(call_node, func_node, NULL);
 
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != OPBRACKET) return syntax_error("forget open bracket in function call");
+    if(GETTYPE != OP || GETOPTYPE != OPBRACKET) return syntax_error("forget open bracket in function call");
     context->ind_in_arr++;
 
     int ind_of_func = get_func_ind(context, func_name);
@@ -376,7 +370,7 @@ node_t* get_call(arr_tokens_context* context){
         link_nodes(call_node, NULL, func_param);
     }
 
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != CLBRACKET) return syntax_error("forget close bracket in function call");
+    if(GETTYPE != OP || GETOPTYPE != CLBRACKET) return syntax_error("forget close bracket in function call");
     context->ind_in_arr++;
 
     //здесь будет линковка с параметрами
@@ -385,13 +379,13 @@ node_t* get_call(arr_tokens_context* context){
 //-----------------------------------------------------------
 node_t* get_return(arr_tokens_context* context){
     assert(context);
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != RETURN) return syntax_error("error call get_return()");
+    if(GETTYPE != OP || GETOPTYPE != RETURN) return syntax_error("error call get_return()");
     node_t* return_node =  _OP(RETURN);
     context->ind_in_arr++;
 
     node_t* arg_of_return =  get_add(context);
     
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != SEPAR) return syntax_error("forget separation symbol after return");
+    if(GETTYPE != OP || GETOPTYPE != SEPAR) return syntax_error("forget separation symbol after return");
     context->ind_in_arr++;
 
     link_nodes(return_node, arg_of_return, NULL);
@@ -402,20 +396,20 @@ node_t* get_return(arr_tokens_context* context){
 node_t* get_while(arr_tokens_context* context){
     assert(context);
 
-    if(GETOPTYPE(context) != WHILE) return syntax_error("error call get_while()");
+    if(GETOPTYPE != WHILE) return syntax_error("error call get_while()");
 
     node_t* while_node = _OP(WHILE);
     context->ind_in_arr++;
     
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != OPBRACKET) return syntax_error("forget open bracket in condition while");
+    if(GETTYPE != OP || GETOPTYPE != OPBRACKET) return syntax_error("forget open bracket in condition while");
     context->ind_in_arr++;
 
     node_t* condition_node = get_comparison(context);
 
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != CLBRACKET) return syntax_error("forget close bracket in condition while");
+    if(GETTYPE != OP || GETOPTYPE != CLBRACKET) return syntax_error("forget close bracket in condition while");
     context->ind_in_arr++;
 
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != OPBRACE) return syntax_error("forget open brace in argument while");
+    if(GETTYPE != OP || GETOPTYPE != OPBRACE) return syntax_error("forget open brace in argument while");
     context->ind_in_arr++;
 
     node_t* arg_while = get_op(context);
@@ -427,7 +421,7 @@ node_t* get_while(arr_tokens_context* context){
     set_node_parent(arg_while, general_connect_node);
 
 
-    while(GETTYPE(context) != OP || GETOPTYPE(context) != CLBRACE){
+    while(GETTYPE != OP || GETOPTYPE != CLBRACE){
         node_t* new_connect_node = _OP(CONNECT_NODE);
         set_node_right(current_connect_node, new_connect_node);
         set_node_parent(new_connect_node, current_connect_node);
@@ -440,7 +434,7 @@ node_t* get_while(arr_tokens_context* context){
         current_connect_node = new_connect_node;   
     }
 
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != CLBRACE) return syntax_error("forget close brace in argument while");
+    if(GETTYPE != OP || GETOPTYPE != CLBRACE) return syntax_error("forget close brace in argument while");
     context->ind_in_arr++;
 
 
@@ -449,10 +443,10 @@ node_t* get_while(arr_tokens_context* context){
 //-----------------------------------------------------------
 node_t* get_break(arr_tokens_context* context){
     assert(context);
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != BREAK) return syntax_error("error call get_break()");
+    if(GETTYPE != OP || GETOPTYPE != BREAK) return syntax_error("error call get_break()");
     node_t* break_node =  _OP(BREAK);
     context->ind_in_arr++;
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != SEPAR) return syntax_error("forget separation symbol after break");
+    if(GETTYPE != OP || GETOPTYPE != SEPAR) return syntax_error("forget separation symbol after break");
     context->ind_in_arr++;
 
     return break_node;
@@ -460,10 +454,10 @@ node_t* get_break(arr_tokens_context* context){
 //-----------------------------------------------------------
 node_t* get_continue(arr_tokens_context* context){
     assert(context);
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != CONTINUE) return syntax_error("error call get_continue()");
+    if(GETTYPE != OP || GETOPTYPE != CONTINUE) return syntax_error("error call get_continue()");
     node_t* continue_node =  _OP(CONTINUE);
     context->ind_in_arr++;
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != SEPAR) return syntax_error("forget separation symbol after continue");
+    if(GETTYPE != OP || GETOPTYPE != SEPAR) return syntax_error("forget separation symbol after continue");
     context->ind_in_arr++;
 
     return continue_node;
@@ -471,7 +465,7 @@ node_t* get_continue(arr_tokens_context* context){
 //-----------------------------------------------------------
 node_t* get_start(arr_tokens_context* context){
     assert(context);
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != START) return syntax_error("error call get_start()");
+    if(GETTYPE != OP || GETOPTYPE != START) return syntax_error("error call get_start()");
     node_t* start_node =  _OP(START);
     context->ind_in_arr++;
 
@@ -480,7 +474,7 @@ node_t* get_start(arr_tokens_context* context){
 //-----------------------------------------------------------
 node_t* get_end(arr_tokens_context* context){
     assert(context);
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != END) return syntax_error("error call get_end()");
+    if(GETTYPE != OP || GETOPTYPE != END) return syntax_error("error call get_end()");
     node_t* end_node =  _OP(END);
     context->ind_in_arr++;
 
@@ -489,20 +483,20 @@ node_t* get_end(arr_tokens_context* context){
 //-----------------------------------------------------------
 node_t* get_print(arr_tokens_context* context){
     assert(context);
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != PRINT) return syntax_error("error call get_print()");
+    if(GETTYPE != OP || GETOPTYPE != PRINT) return syntax_error("error call get_print()");
     node_t* print_node =  _OP(PRINT);
     context->ind_in_arr++;
 
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != OPBRACKET) return syntax_error("forget open bracket after print");
+    if(GETTYPE != OP || GETOPTYPE != OPBRACKET) return syntax_error("forget open bracket after print");
     context->ind_in_arr++;
 
     node_t* add_node = get_add(context);
     link_nodes(print_node, add_node, NULL);
 
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != CLBRACKET) return syntax_error("forget close bracket after print");
+    if(GETTYPE != OP || GETOPTYPE != CLBRACKET) return syntax_error("forget close bracket after print");
     context->ind_in_arr++;
 
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != SEPAR) return syntax_error("forget separation symbol after print");
+    if(GETTYPE != OP || GETOPTYPE != SEPAR) return syntax_error("forget separation symbol after print");
     context->ind_in_arr++;
 
     return print_node;
@@ -510,7 +504,7 @@ node_t* get_print(arr_tokens_context* context){
 //-----------------------------------------------------------
 node_t* get_scan(arr_tokens_context* context){
     assert(context);
-    if(GETTYPE(context) != OP || GETOPTYPE(context) != SCAN) return syntax_error("error call get_end()");
+    if(GETTYPE != OP || GETOPTYPE != SCAN) return syntax_error("error call get_end()");
     node_t* scan_node =  _OP(SCAN);
     context->ind_in_arr++;
 
@@ -523,13 +517,13 @@ node_t* get_comparison(arr_tokens_context* context){
     node_t* add1_node =  get_add(context);
 
     node_t* compare_node = NULL;
-    if(GETTYPE(context) == OP && GETOPTYPE(context) == GREATER){
+    if(GETTYPE == OP && GETOPTYPE == GREATER){
         compare_node = _OP(GREATER);
     }
-    else if(GETTYPE(context) == OP && GETOPTYPE(context) == LESS){
+    else if(GETTYPE == OP && GETOPTYPE == LESS){
         compare_node = _OP(LESS);
     }
-    else if(GETTYPE(context) == OP && GETOPTYPE(context) == EQUAL){
+    else if(GETTYPE == OP && GETOPTYPE == EQUAL){
         compare_node = _OP(EQUAL);
     }
     else return syntax_error("unknown type of comparison");

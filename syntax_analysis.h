@@ -5,8 +5,9 @@
 #include "lexical_analysis.h"
 #include <string.h>
 
-#define GETTYPE(context) get_current_node_type(context)
-#define GETOPTYPE(context) get_current_oper_type(context)
+#define GETTYPE get_current_node_type(context)
+#define GETOPTYPE get_current_oper_type(context)
+#define CUR_FUNC_NAME context->tokens.arr[context->ind_in_arr]->val.func_name
 //----------------------------------------------------------
 struct arr_tokens_context{
     variable_arr var_arr;

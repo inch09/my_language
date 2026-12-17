@@ -13,16 +13,16 @@ struct op_tokens{
 const op_tokens op_bracket_token = {"(", OPBRACKET};
 const op_tokens cl_bracket_token = {")", CLBRACKET};
 const op_tokens if_word_token = {"мальчики опять надеются что", IF};
-const op_tokens assignment_token = {"=", ASSIGN};
+const op_tokens assignment_token = {"как", ASSIGN};
 const op_tokens separator_token = {"ХОЙ", SEPAR};
 const op_tokens decl_var_token = {"панковал один лишь", DECLARATION};
 const op_tokens decl_func_token = {"я придумал как нам быть", DECLARATION};
 const op_tokens call_token = {"твой звонок раздастся ночью", CALL};
 const op_tokens return_token = {"и обугленный фильтр на пальцах мне оставил", RETURN};
-const op_tokens add_token = {"+", ADD};
-const op_tokens sub_token = {"-", SUB};
-const op_tokens mul_token = {"*", MUL};
-const op_tokens div_token = {"/", DIV};
+const op_tokens add_token = {"наливай опять", ADD}; // наливай опять
+const op_tokens sub_token = {"худеет на глазах от", SUB}; // худеет на глазах от
+const op_tokens mul_token = {"хлещет самогон с", MUL}; // хлещет самогон с
+const op_tokens div_token = {"завален пузырями от", DIV}; // завален пузырями от
 const op_tokens op_brace_token = {"{", OPBRACE};
 const op_tokens cl_brace_token = {"}", CLBRACE};
 const op_tokens while_token = {"я бы конечно заругался, только", WHILE};
@@ -38,10 +38,6 @@ const op_tokens equal_token = {"грязный как", EQUAL};
 const op_tokens sqrt_token = {"sqrt", SQRT};
 
 
-
-
-
-
 //-----------------------------------------------------
 const op_tokens arr[] = {op_bracket_token, cl_bracket_token, if_word_token, separator_token, 
                          decl_var_token, decl_func_token, call_token, return_token, add_token, sub_token, 
@@ -51,37 +47,6 @@ const op_tokens arr[] = {op_bracket_token, cl_bracket_token, if_word_token, sepa
 //-----------------------------------------------------
 const char* start_comment_word = "//"; //потом что-нибудь с сектором газа придумать
 const char* end_comment_word = "//";
-// //-----------------------------------------------------
-// const char* open_bracket = "(";
-// const char* close_bracket = ")";
-// const char* IF_word = /*"if"*/"мальчики опять надеются что"; 
-// const char* ASSIGNMENT_word = "="; //
-// const char* SEPARATOR_word = "ХОЙ"; //будет ХОЙ
-// const char* DECLARATION_VAR_word = /* "int" */"панковал один лишь"; 
-// const char* DECLARATION_FUNC_word = /* "intf" */ "я придумал как нам быть"; 
-// const char* CALL_word = /* "call"; */ "твой звонок раздастся ночью";
-// const char* RETURN_word = /* "return"; */ "и обугленный фильтр на пальцах мне оставил";
-// const char* ADD_word = "+";
-// const char* SUB_word = "-";
-// const char* MUL_word = "*";
-// const char* DIV_word = "/";
-// const char* open_brace = "{";  //фигурная скобка
-// const char* close_brace = "}"; //фигурная скобка
-// const char* WHILE_word = /* "while"; */ "я бы конечно заругался, только";
-// const char* BREAK_word = /* "break"; */ "на все плевать";
-// const char* CONTINUE_word = /* "continue" */ "надо дальше подвигать свои дела";
-// const char* START_word = /* "<start>"; */"<солнце осветило горизонт>";
-// const char* END_word = /* "<end>";  */ "<пора домой>";
-// const char* print_op = /*"printf"*/"коню кричал"; //голуби своркуют радостно
-// const char* scan_op = /* "scanf"; */ "слышу вой";
-// const char* greater_word = /* ">"; */ "давит на грудь"; 
-// const char* less_word = /* "<" */ "может встретить на пути";
-// const char* equal_word = /* "=="; */"грязный как";
-// const char* sqrt_op = "sqrt";
-//-----------------------------------------------------
-const char* arr_func[] = {"pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
-// const char* arr_unary_func[] = {"sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
-// const char* arr_binary_func[] = {"+", "-", "*", "/", "pow", "log"};
 //-----------------------------------------------------
 arr_of_tokens lexical_analyzis(lex_analysis_context* context){
     assert(context);
