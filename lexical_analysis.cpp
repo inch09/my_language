@@ -5,33 +5,49 @@
 #include <assert.h>
 #include <string.h>
 
-struct tokens{
+struct op_tokens{
     const char* token_name;
-    node_t* token_node;
-    type_of_node node_type;
+    type_of_operation node_type;
 };
 //-----------------------------------------------------
-tokens op_bracket_token = {"(", };
-tokens cl_bracket_token = {"(", };
-tokens if_word_token = {"(", };
-tokens assignment_token = {"(", };
-tokens separator_token = {"(", };
-tokens decl_var_token = {"(", };
-tokens decl_func_token = {"(", };
-tokens call_token = {"(", };
-tokens return_token = {"(", };
-tokens add_token = {"(", };
-tokens sub_token = {"(", };
-tokens mul_token = {"(", };
-tokens div_token = {"(", };
-tokens op_brace_token = {"(", };
-tokens cl_brace_token = {"(", };
+const op_tokens op_bracket_token = {"(", OPBRACKET};
+const op_tokens cl_bracket_token = {")", CLBRACKET};
+const op_tokens if_word_token = {"мальчики опять надеются что", IF};
+const op_tokens assignment_token = {"=", ASSIGN};
+const op_tokens separator_token = {"ХОЙ", SEPAR};
+const op_tokens decl_var_token = {"панковал один лишь", DECLARATION};
+const op_tokens decl_func_token = {"я придумал как нам быть", DECLARATION};
+const op_tokens call_token = {"твой звонок раздастся ночью", CALL};
+const op_tokens return_token = {"и обугленный фильтр на пальцах мне оставил", RETURN};
+const op_tokens add_token = {"+", ADD};
+const op_tokens sub_token = {"-", SUB};
+const op_tokens mul_token = {"*", MUL};
+const op_tokens div_token = {"/", DIV};
+const op_tokens op_brace_token = {"{", OPBRACE};
+const op_tokens cl_brace_token = {"}", CLBRACE};
+const op_tokens while_token = {"я бы конечно заругался, только", WHILE};
+const op_tokens break_token = {"на все плевать", BREAK};
+const op_tokens continue_token = {"надо дальше подвигать свои дела", CONTINUE};
+const op_tokens start_token = {"<солнце осветило горизонт>", START};
+const op_tokens end_token = {"<пора домой>", END};
+const op_tokens print_token = {"коню кричал", PRINT};
+const op_tokens scan_token = {"слышу вой", SCAN};
+const op_tokens greater_token = {"давит на грудь", GREATER};
+const op_tokens less_token = {"может встретить на пути", LESS};
+const op_tokens equal_token = {"грязный как", EQUAL};
+const op_tokens sqrt_token = {"sqrt", SQRT};
+
+
+
+
 
 
 //-----------------------------------------------------
-tokens arr[] = {
-
-}
+const op_tokens arr[] = {op_brace_token, cl_bracket_token, if_word_token, assignment_token, separator_token,
+                         decl_var_token, decl_func_token, call_token, return_token, add_token, sub_token, 
+                         mul_token, div_token, op_brace_token, cl_brace_token, while_token, break_token, 
+                         continue_token, start_token, end_token, print_token, scan_token, greater_token,
+                         less_token, equal_token, sqrt_token};
 //-----------------------------------------------------
 const char* start_comment_word = "//"; //потом что-нибудь с сектором газа придумать
 const char* end_comment_word = "//";
