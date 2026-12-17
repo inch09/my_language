@@ -12,16 +12,28 @@ intf solveQuadrat(){
             printf(0-6767);
             return 0;
         }
-        printf((0-c)/b);
+        printf(1000 * (0 - c) / b);
         return 0;
     }
-    printf(78788);
+    //считаем дискриминант//
+    int d = 1000000*(b * b) - 4000000 * a * c;
+    if(d < 0){
+        printf(0-6767);
+        return 0;  
+    }
+    if(d == 0){
+        printf(1000 * (0  - b) / (2 * a));
+        return 0;
+    }
+    int root1 = (1000 * (0 - b) - sqrt(d)) / (2 * a);
+    int root2 = (1000 * (0 - b) + sqrt(d)) / (2 * a);
+    printf(root1);
+    printf(root2);
     return 0;
 }
 
 
 <start>
-int d = call solveQuadrat();
-printf(d);
+int ans = call solveQuadrat();
 
 <end>
