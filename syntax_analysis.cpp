@@ -162,7 +162,8 @@ node_t* get_if(arr_tokens_context* context){
     if(GETTYPE(context) != OP || GETOPTYPE(context) != OPBRACKET) return syntax_error("forget open bracket in condition if");
     context->ind_in_arr++;
 
-    node_t* condition_node = get_add(context);
+    node_t* condition_node = get_comparison(context);
+    
     if(GETTYPE(context) != OP || GETOPTYPE(context) != CLBRACKET) return syntax_error("forget close bracket in condition if");
     context->ind_in_arr++;
 
@@ -388,7 +389,8 @@ node_t* get_while(arr_tokens_context* context){
     if(GETTYPE(context) != OP || GETOPTYPE(context) != OPBRACKET) return syntax_error("forget open bracket in condition while");
     context->ind_in_arr++;
 
-    node_t* condition_node = get_add(context);
+    node_t* condition_node = get_comparison(context);
+
     if(GETTYPE(context) != OP || GETOPTYPE(context) != CLBRACKET) return syntax_error("forget close bracket in condition while");
     context->ind_in_arr++;
 
@@ -483,7 +485,8 @@ node_t* get_print(arr_tokens_context* context){
     context->ind_in_arr++;
 
     return print_node;
-}//-----------------------------------------------------------
+}
+//-----------------------------------------------------------
 node_t* get_scan(arr_tokens_context* context){
     assert(context);
     if(GETTYPE(context) != OP || GETOPTYPE(context) != SCAN) return syntax_error("error call get_end()");
@@ -491,6 +494,30 @@ node_t* get_scan(arr_tokens_context* context){
     context->ind_in_arr++;
 
     return scan_node;
+}
+//-----------------------------------------------------------
+node_t* get_comparison(arr_tokens_context* context){
+    assert(context);
+
+    node_t* add1_node =  get_add(context);
+
+    node_t* compare_node = NULL;
+    if(GETTYPE(context) == OP && GETOPTYPE(context) == GREATER){
+        compare_node = _OP(GREATER);
+    }
+    else if(GETTYPE(context) == OP && GETOPTYPE(context) == LESS){
+        compare_node = _OP(LESS);
+    }
+    else if(GETTYPE(context) == OP && GETOPTYPE(context) == EQUAL){
+        compare_node = _OP(EQUAL);
+    }
+    else return syntax_error("unknown type of comparison");
+    context->ind_in_arr++;
+
+    node_t* add2_node = get_add(context);
+
+    link_nodes(compare_node, add1_node, add2_node);
+    return compare_node;
 }
 //-----------------------------------------------------------
 type_of_node get_current_node_type(arr_tokens_context* context){

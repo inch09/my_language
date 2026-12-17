@@ -14,7 +14,7 @@ int main(){
     assert(viz_file); 
 
     //char str[1000] = "int;1+(pow(1)(sin(3+1))-1)/2;";
-    char* str = create_str_buffer("my_lang_prog.txt");
+    char* str = create_str_buffer("quadaratic.txt");
 
 
     lex_analysis_context context = {};
@@ -224,8 +224,21 @@ void process_if_node(node_t* node, compilation_context* context){
         return;
     }
 
+    const char* jmp_cond = NULL;
+    node_t* comparison_node = node->left;
 
-    if(is_node_have_left(node)) from_ast_to_asm(node->left, context);
+    if(is_node_have_left(node)){
+        if(get_node_type(comparison_node) == OP && get_node_op_type(comparison_node) == GREATER) jmp_cond = "JBE";
+        else if(get_node_type(comparison_node) == OP && get_node_op_type(comparison_node) == LESS) jmp_cond = "JAE";
+        else if(get_node_type(comparison_node) == OP && get_node_op_type(comparison_node) == EQUAL) jmp_cond = "JNE";
+        else{
+            printf("unknown type of comparison\n");
+            assert(0);
+            return;   
+        }
+        from_ast_to_asm(comparison_node->left, context);
+        from_ast_to_asm(comparison_node->right, context);
+    }
     else{
         printf("if without condition\n");
         assert(0);
@@ -235,8 +248,7 @@ void process_if_node(node_t* node, compilation_context* context){
     size_t count_of_if = context->count_of_if;
     context->count_of_if++;
 
-    fprintf(context->asm_file, "PUSH 0\n");
-    fprintf(context->asm_file, "JBE end_of_if_%zu\n", count_of_if);
+    fprintf(context->asm_file, "%s end_of_if_%zu\n", jmp_cond, count_of_if);
 
     if(is_node_have_right(node)) from_ast_to_asm(node->right, context);
     else{
@@ -814,15 +826,28 @@ void process_while_node(node_t* node, compilation_context* context){
 
     fprintf(context->asm_file, ":start_of_while_%zu\n", count_of_while);
 
-    if(is_node_have_left(node)) from_ast_to_asm(node->left, context);
+    const char* jmp_cond = NULL;
+    node_t* comparison_node = node->left;
+
+    if(is_node_have_left(node)){
+        if(get_node_type(comparison_node) == OP && get_node_op_type(comparison_node) == GREATER) jmp_cond = "JBE";
+        else if(get_node_type(comparison_node) == OP && get_node_op_type(comparison_node) == LESS) jmp_cond = "JAE";
+        else if(get_node_type(comparison_node) == OP && get_node_op_type(comparison_node) == EQUAL) jmp_cond = "JNE";
+        else{
+            printf("unknown type of comparison in while\n");
+            assert(0);
+            return;   
+        }
+        from_ast_to_asm(comparison_node->left, context);
+        from_ast_to_asm(comparison_node->right, context);
+    }
     else{
         printf("while without condition\n");
         assert(0);
         return;
     } 
 
-    fprintf(context->asm_file, "PUSH 0\n");
-    fprintf(context->asm_file, "JBE end_of_while_%zu\n", count_of_while);
+    fprintf(context->asm_file, "%s end_of_while_%zu\n", jmp_cond, count_of_while);
 
     if(is_node_have_right(node)) from_ast_to_asm(node->right, context);
     else{

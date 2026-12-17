@@ -36,7 +36,9 @@ node_t* get_start(arr_tokens_context* context);
 node_t* get_end(arr_tokens_context* context);
 node_t* get_print(arr_tokens_context* context);
 node_t* get_scan(arr_tokens_context* context);
-
+//----------------------------------------------------------
+node_t* get_comparison(arr_tokens_context* context);
+//----------------------------------------------------------
 node_t* syntax_error(const char* err_description);
 //----------------------------------------------------------
 type_of_node get_current_node_type(arr_tokens_context* context);

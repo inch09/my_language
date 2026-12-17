@@ -296,6 +296,15 @@ void create_op_node_viz(node_t* node, FILE* viz_file){
     case SCAN:
         strcpy(oper_name, "scan");
         break;
+    case GREATER:
+        strcpy(oper_name, ">");
+        break;
+    case LESS:
+        strcpy(oper_name, "<");
+        break;
+    case EQUAL:
+        strcpy(oper_name, "==");
+        break;
     default:
         printf("Invalid type of operatiom\n");
         break;

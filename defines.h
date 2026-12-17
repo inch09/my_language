@@ -46,7 +46,10 @@ enum type_of_operation{
     START = 19,
     END = 20,
     PRINT = 21,
-    SCAN = 22
+    SCAN = 22,
+    GREATER = 23,
+    LESS = 24,
+    EQUAL = 25
 };
 //-----------------------------------------------------------------
 struct variable{

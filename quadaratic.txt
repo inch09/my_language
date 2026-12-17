@@ -1,0 +1,19 @@
+intf solveQuadr(){
+    int a = scanf;
+    int b = scanf;
+    int c = scanf;
+
+    if(a == b){
+        a = 0;
+    } 
+
+    return a;
+}
+
+
+
+<start>
+
+int d = call solveQuadr();
+
+<end>

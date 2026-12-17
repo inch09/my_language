@@ -30,6 +30,9 @@ const char* START_word = "<start>";
 const char* END_word = "<end>"; 
 const char* print_op = "printf"; //голуби своркуют радостно
 const char* scan_op = "scanf";
+const char* greater_word = ">"; 
+const char* less_word = "<";
+const char* equal_word = "==";
 //-----------------------------------------------------
 const char* arr_func[] = {"pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
 // const char* arr_unary_func[] = {"sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
@@ -202,7 +205,6 @@ bool is_oper(lex_analysis_context* context){
     if(is_next_word_like_this(context, open_bracket)) is_oper = true;
     if(is_next_word_like_this(context, close_bracket)) is_oper = true;
     if(is_next_word_like_this(context, IF_word)) is_oper = true;
-    if(is_next_word_like_this(context, ASSIGNMENT_word)) is_oper = true;
     if(is_next_word_like_this(context, SEPARATOR_word)) is_oper = true;
     if(is_next_word_like_this(context, DECLARATION_VAR_word)) is_oper = true;
     if(is_next_word_like_this(context, DECLARATION_FUNC_word)) is_oper = true;
@@ -221,7 +223,10 @@ bool is_oper(lex_analysis_context* context){
     if(is_next_word_like_this(context, END_word)) is_oper = true;
     if(is_next_word_like_this(context, print_op)) is_oper = true;
     if(is_next_word_like_this(context, scan_op)) is_oper = true;
-
+    if(is_next_word_like_this(context, greater_word)) is_oper = true;
+    if(is_next_word_like_this(context, less_word)) is_oper = true;
+    if(is_next_word_like_this(context, equal_word)) is_oper = true;
+    if(is_next_word_like_this(context, ASSIGNMENT_word)) is_oper = true;
 
     context->pos = start_pos;
     printf("is oper = %d\n", is_oper);
@@ -235,7 +240,6 @@ node_t* get_oper(lex_analysis_context* context){
     if(is_next_word_like_this(context, open_bracket)) return _OP(OPBRACKET);
     if(is_next_word_like_this(context, close_bracket)) return _OP(CLBRACKET);
     if(is_next_word_like_this(context, IF_word)) return _OP(IF);
-    if(is_next_word_like_this(context, ASSIGNMENT_word)) return _OP(ASSIGN);
     if(is_next_word_like_this(context, SEPARATOR_word)) return _OP(SEPAR);
     if(is_next_word_like_this(context, DECLARATION_VAR_word)){
         context->pos = start_pos;
@@ -260,6 +264,10 @@ node_t* get_oper(lex_analysis_context* context){
     if(is_next_word_like_this(context, END_word)) return _OP(END);
     if(is_next_word_like_this(context, print_op)) return _OP(PRINT);
     if(is_next_word_like_this(context, scan_op)) return _OP(SCAN);
+    if(is_next_word_like_this(context, greater_word)) return _OP(GREATER);
+    if(is_next_word_like_this(context, less_word)) return _OP(LESS);
+    if(is_next_word_like_this(context, equal_word)) return _OP(EQUAL);
+    if(is_next_word_like_this(context, ASSIGNMENT_word)) return _OP(ASSIGN);
 
     return NULL;
 }
