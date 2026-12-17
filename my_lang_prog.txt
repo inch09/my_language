@@ -1,30 +1,30 @@
 
-intf factorial(int number){
-    int var1 = 1 ;
-    //printf(h) ;//
-    int fact = 1 ; 
-    if(1 - number){
-        return 1 ;
+я придумал как нам быть factorial(панковал один лишь number){
+    панковал один лишь var1 = 1 ХОЙ
+    //коню кричал(h) ХОЙ//
+    панковал один лишь fact = 1 ХОЙ 
+    мальчики опять надеются что(number < 1){
+        и обугленный фильтр на пальцах мне оставил 1 ХОЙ
     }
-    var1 = call factorial(number - 1) ;
-    fact = number * var1 ;
-    return fact;
+    var1 = твой звонок раздастся ночью factorial(number - 1) ХОЙ
+    fact = number * var1 ХОЙ
+    и обугленный фильтр на пальцах мне оставил fact ХОЙ
 }
 
-intf fibbonaci(int param){
-    int add1 = 1 ;
-    int add2 = 1 ;
-    if(3 - param){
-        return 1 ;
+я придумал как нам быть fibbonaci(панковал один лишь param){
+    панковал один лишь add1 = 1 ХОЙ
+    панковал один лишь add2 = 1 ХОЙ
+    мальчики опять надеются что(param  < 3){
+        и обугленный фильтр на пальцах мне оставил 1 ХОЙ
     }
-    add1 = call fibbonaci(param - 1) ;
-    add2 = call fibbonaci(param - 2) ;
-    return add1 + add2 ;
+    add1 = твой звонок раздастся ночью fibbonaci(param - 1) ХОЙ
+    add2 = твой звонок раздастся ночью fibbonaci(param - 2) ХОЙ
+    и обугленный фильтр на пальцах мне оставил (add1 + add2) ХОЙ
 }
 
 
-<start>
-int num = scanf ;
-int res= call fibbonaci(num) ;
-printf(res) ;
-<end>
+<солнце осветило горизонт>
+панковал один лишь num = слышу вой ХОЙ
+панковал один лишь res = твой звонок раздастся ночью fibbonaci(num) ХОЙ
+коню кричал(res) ХОЙ
+<пора домой>

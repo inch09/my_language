@@ -10,13 +10,13 @@ const char* end_comment_word = "//";
 //-----------------------------------------------------
 const char* open_bracket = "(";
 const char* close_bracket = ")";
-const char* IF_word = "if"; // подумать может что-то из дурака там много если
+const char* IF_word = /*"if"*/"мальчики опять надеются что"; // подумать может что-то из дурака там много если
 const char* ASSIGNMENT_word = "="; //
-const char* SEPARATOR_word = ";"; //будет ХОЙ
-const char* DECLARATION_VAR_word = "int"; //что-нибудь тоже из сектора
-const char* DECLARATION_FUNC_word = "intf"; //что-нибудь тоже из сектора
-const char* CALL_word = "call";
-const char* RETURN_word = "return";
+const char* SEPARATOR_word = "ХОЙ"; //будет ХОЙ
+const char* DECLARATION_VAR_word = /* "int" */"панковал один лишь"; //что-нибудь тоже из сектора
+const char* DECLARATION_FUNC_word = /* "intf" */ "я придумал как нам быть"; //что-нибудь тоже из сектора
+const char* CALL_word = /* "call"; */ "твой звонок раздастся ночью";
+const char* RETURN_word = /* "return"; */ "и обугленный фильтр на пальцах мне оставил";
 const char* ADD_word = "+";
 const char* SUB_word = "-";
 const char* MUL_word = "*";
@@ -26,13 +26,13 @@ const char* close_brace = "}"; //фигурная скобка
 const char* WHILE_word = "while"; 
 const char* BREAK_word = "break";
 const char* CONTINUE_word = "continue";
-const char* START_word = "<start>";  
-const char* END_word = "<end>"; 
-const char* print_op = "printf"; //голуби своркуют радостно
-const char* scan_op = "scanf";
+const char* START_word = /* "<start>"; */"<солнце осветило горизонт>";
+const char* END_word = /* "<end>";  */ "<пора домой>";
+const char* print_op = /*"printf"*/"коню кричал"; //голуби своркуют радостно
+const char* scan_op = /* "scanf"; */ "слышу вой";
 const char* greater_word = ">"; 
-const char* less_word = "<";
-const char* equal_word = "==";
+const char* less_word = "<"; //может встретить на пути
+const char* equal_word = "=="; //
 const char* sqrt_op = "sqrt";
 //-----------------------------------------------------
 const char* arr_func[] = {"pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};

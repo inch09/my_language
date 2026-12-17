@@ -14,7 +14,7 @@ int main(){
     assert(viz_file); 
 
     //char str[1000] = "int;1+(pow(1)(sin(3+1))-1)/2;";
-    char* str = create_str_buffer("quadaratic.txt");
+    char* str = create_str_buffer("my_lang_prog.txt");
 
 
     lex_analysis_context context = {};
