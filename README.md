@@ -31,31 +31,31 @@ __Теперь поговорим о фичах нашего языка:__
 
 И теперь самое интересное: тема языка - творчество группы __"Сектор газа"__
 Вот лексика языка:
-__start_comment_word = "//"; //потом что-нибудь с сектором газа придумать
-end_comment_word = "//";
-open_bracket = "(";
-close_bracket = ")";
-IF_word = мальчики опять надеются что"; 
-ASSIGNMENT_word = "="; 
-SEPARATOR_word = "ХОЙ";
-DECLARATION_VAR_word = "панковал один лишь"; 
-DECLARATION_FUNC_word = "я придумал как нам быть"; 
-CALL_word = "твой звонок раздастся ночью";
-RETURN_word = "и обугленный фильтр на пальцах мне оставил";
-ADD_word = "+";
-SUB_word = "-";
-MUL_word = "*";
-DIV_word = "/";
-open_brace = "{"; 
-close_brace = "}"; 
-WHILE_word = "я бы конечно заругался, только";
-BREAK_word = "на все плевать";
-CONTINUE_word = "надо дальше подвигать свои дела";
-START_word = "<солнце осветило горизонт>";
-END_word = "<пора домой>";
-print_op = коню кричал"; 
-scan_op = слышу вой";
-greater_word = "давит на грудь"; 
-less_word = "может встретить на пути";
-equal_word = "грязный как";
-ыqrt_op = "sqrt";__
+__start_comment_word = "//"; \
+end_comment_word = "//";\
+open_bracket = "(";\
+close_bracket = ")";\
+IF_word = мальчики опять надеются что";\ 
+ASSIGNMENT_word = "="; \
+SEPARATOR_word = "ХОЙ";\
+DECLARATION_VAR_word = "панковал один лишь";\ 
+DECLARATION_FUNC_word = "я придумал как нам быть";\ 
+CALL_word = "твой звонок раздастся ночью";\
+RETURN_word = "и обугленный фильтр на пальцах мне оставил";\
+ADD_word = "+";\
+SUB_word = "-";\
+MUL_word = "*";\
+DIV_word = "/";\
+open_brace = "{";\ 
+close_brace = "}";\ 
+WHILE_word = "я бы конечно заругался, только";\
+BREAK_word = "на все плевать";\
+CONTINUE_word = "надо дальше подвигать свои дела";\
+START_word = "<солнце осветило горизонт>";\
+END_word = "<пора домой>";\
+print_op = коню кричал"; \
+scan_op = слышу вой";\
+greater_word = "давит на грудь";\ 
+less_word = "может встретить на пути";\
+equal_word = "грязный как";\
+ыqrt_op = "sqrt";__\
