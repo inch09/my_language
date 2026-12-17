@@ -7,7 +7,7 @@
 
 struct op_tokens{
     const char* token_name;
-    type_of_operation node_type;
+    type_of_operation op_type;
 };
 //-----------------------------------------------------
 const op_tokens op_bracket_token = {"(", OPBRACKET};
@@ -43,41 +43,41 @@ const op_tokens sqrt_token = {"sqrt", SQRT};
 
 
 //-----------------------------------------------------
-const op_tokens arr[] = {op_brace_token, cl_bracket_token, if_word_token, assignment_token, separator_token,
+const op_tokens arr[] = {op_bracket_token, cl_bracket_token, if_word_token, separator_token, 
                          decl_var_token, decl_func_token, call_token, return_token, add_token, sub_token, 
                          mul_token, div_token, op_brace_token, cl_brace_token, while_token, break_token, 
                          continue_token, start_token, end_token, print_token, scan_token, greater_token,
-                         less_token, equal_token, sqrt_token};
+                         less_token, equal_token, assignment_token, sqrt_token};
 //-----------------------------------------------------
 const char* start_comment_word = "//"; //потом что-нибудь с сектором газа придумать
 const char* end_comment_word = "//";
-//-----------------------------------------------------
-const char* open_bracket = "(";
-const char* close_bracket = ")";
-const char* IF_word = /*"if"*/"мальчики опять надеются что"; 
-const char* ASSIGNMENT_word = "="; //
-const char* SEPARATOR_word = "ХОЙ"; //будет ХОЙ
-const char* DECLARATION_VAR_word = /* "int" */"панковал один лишь"; 
-const char* DECLARATION_FUNC_word = /* "intf" */ "я придумал как нам быть"; 
-const char* CALL_word = /* "call"; */ "твой звонок раздастся ночью";
-const char* RETURN_word = /* "return"; */ "и обугленный фильтр на пальцах мне оставил";
-const char* ADD_word = "+";
-const char* SUB_word = "-";
-const char* MUL_word = "*";
-const char* DIV_word = "/";
-const char* open_brace = "{";  //фигурная скобка
-const char* close_brace = "}"; //фигурная скобка
-const char* WHILE_word = /* "while"; */ "я бы конечно заругался, только";
-const char* BREAK_word = /* "break"; */ "на все плевать";
-const char* CONTINUE_word = /* "continue" */ "надо дальше подвигать свои дела";
-const char* START_word = /* "<start>"; */"<солнце осветило горизонт>";
-const char* END_word = /* "<end>";  */ "<пора домой>";
-const char* print_op = /*"printf"*/"коню кричал"; //голуби своркуют радостно
-const char* scan_op = /* "scanf"; */ "слышу вой";
-const char* greater_word = /* ">"; */ "давит на грудь"; 
-const char* less_word = /* "<" */ "может встретить на пути";
-const char* equal_word = /* "=="; */"грязный как";
-const char* sqrt_op = "sqrt";
+// //-----------------------------------------------------
+// const char* open_bracket = "(";
+// const char* close_bracket = ")";
+// const char* IF_word = /*"if"*/"мальчики опять надеются что"; 
+// const char* ASSIGNMENT_word = "="; //
+// const char* SEPARATOR_word = "ХОЙ"; //будет ХОЙ
+// const char* DECLARATION_VAR_word = /* "int" */"панковал один лишь"; 
+// const char* DECLARATION_FUNC_word = /* "intf" */ "я придумал как нам быть"; 
+// const char* CALL_word = /* "call"; */ "твой звонок раздастся ночью";
+// const char* RETURN_word = /* "return"; */ "и обугленный фильтр на пальцах мне оставил";
+// const char* ADD_word = "+";
+// const char* SUB_word = "-";
+// const char* MUL_word = "*";
+// const char* DIV_word = "/";
+// const char* open_brace = "{";  //фигурная скобка
+// const char* close_brace = "}"; //фигурная скобка
+// const char* WHILE_word = /* "while"; */ "я бы конечно заругался, только";
+// const char* BREAK_word = /* "break"; */ "на все плевать";
+// const char* CONTINUE_word = /* "continue" */ "надо дальше подвигать свои дела";
+// const char* START_word = /* "<start>"; */"<солнце осветило горизонт>";
+// const char* END_word = /* "<end>";  */ "<пора домой>";
+// const char* print_op = /*"printf"*/"коню кричал"; //голуби своркуют радостно
+// const char* scan_op = /* "scanf"; */ "слышу вой";
+// const char* greater_word = /* ">"; */ "давит на грудь"; 
+// const char* less_word = /* "<" */ "может встретить на пути";
+// const char* equal_word = /* "=="; */"грязный как";
+// const char* sqrt_op = "sqrt";
 //-----------------------------------------------------
 const char* arr_func[] = {"pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
 // const char* arr_unary_func[] = {"sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
@@ -117,6 +117,7 @@ arr_of_tokens lexical_analyzis(lex_analysis_context* context){
             node = get_variable(context);
         }
         else{
+            printf("<%d>\n", context->pos);
             syntax_err(context);
             break;
         }
@@ -195,7 +196,7 @@ bool is_func(lex_analysis_context* context){
     }
 
     skip_non_signif_symb(context);
-    if(!is_next_word_like_this(context, open_bracket)){
+    if(!is_next_word_like_this(context, op_bracket_token.token_name)){
         context->pos = start_pos;
         return false;
     }
@@ -244,80 +245,103 @@ bool is_oper(lex_analysis_context* context){
     assert(context);
     int start_pos = context->pos;
 
-    printf("symb = <%c>\n", context->str[context->pos]);
+    size_t len_op_arr = sizeof(arr) / sizeof(arr[0]);
+    for(size_t i = 0; i < len_op_arr; i++){
+        if(is_next_word_like_this(context, arr[i].token_name)){
+            context->pos = start_pos;
+            return true;
+        }
+    }
+    context->pos = start_pos;
+    return false;
 
-    bool is_oper = false;
-    if(is_next_word_like_this(context, open_bracket)) is_oper = true;
-    if(is_next_word_like_this(context, close_bracket)) is_oper = true;
-    if(is_next_word_like_this(context, IF_word)) is_oper = true;
-    if(is_next_word_like_this(context, SEPARATOR_word)) is_oper = true;
-    if(is_next_word_like_this(context, DECLARATION_VAR_word)) is_oper = true;
-    if(is_next_word_like_this(context, DECLARATION_FUNC_word)) is_oper = true;
-    if(is_next_word_like_this(context, CALL_word)) is_oper = true;
-    if(is_next_word_like_this(context, RETURN_word)) is_oper = true;
-    if(is_next_word_like_this(context, ADD_word)) is_oper = true;
-    if(is_next_word_like_this(context, SUB_word)) is_oper = true;
-    if(is_next_word_like_this(context, MUL_word)) is_oper = true;
-    if(is_next_word_like_this(context, DIV_word)) is_oper = true;
-    if(is_next_word_like_this(context, open_brace)) is_oper = true;
-    if(is_next_word_like_this(context, close_brace)) is_oper = true;
-    if(is_next_word_like_this(context, WHILE_word)) is_oper = true;
-    if(is_next_word_like_this(context, BREAK_word)) is_oper = true;
-    if(is_next_word_like_this(context, CONTINUE_word)) is_oper = true;
-    if(is_next_word_like_this(context, START_word)) is_oper = true;
-    if(is_next_word_like_this(context, END_word)) is_oper = true;
-    if(is_next_word_like_this(context, print_op)) is_oper = true;
-    if(is_next_word_like_this(context, scan_op)) is_oper = true;
-    if(is_next_word_like_this(context, greater_word)) is_oper = true;
-    if(is_next_word_like_this(context, less_word)) is_oper = true;
-    if(is_next_word_like_this(context, equal_word)) is_oper = true;
-    if(is_next_word_like_this(context, ASSIGNMENT_word)) is_oper = true;
-    if(is_next_word_like_this(context, sqrt_op)) is_oper = true;
+    //bool is_oper = false;
+    // if(is_next_word_like_this(context, open_bracket)) is_oper = true;
+    // if(is_next_word_like_this(context, close_bracket)) is_oper = true;
+    // if(is_next_word_like_this(context, IF_word)) is_oper = true;
+    // if(is_next_word_like_this(context, SEPARATOR_word)) is_oper = true;
+    // if(is_next_word_like_this(context, DECLARATION_VAR_word)) is_oper = true;
+    // if(is_next_word_like_this(context, DECLARATION_FUNC_word)) is_oper = true;
+    // if(is_next_word_like_this(context, CALL_word)) is_oper = true;
+    // if(is_next_word_like_this(context, RETURN_word)) is_oper = true;
+    // if(is_next_word_like_this(context, ADD_word)) is_oper = true;
+    // if(is_next_word_like_this(context, SUB_word)) is_oper = true;
+    // if(is_next_word_like_this(context, MUL_word)) is_oper = true;
+    // if(is_next_word_like_this(context, DIV_word)) is_oper = true;
+    // if(is_next_word_like_this(context, open_brace)) is_oper = true;
+    // if(is_next_word_like_this(context, close_brace)) is_oper = true;
+    // if(is_next_word_like_this(context, WHILE_word)) is_oper = true;
+    // if(is_next_word_like_this(context, BREAK_word)) is_oper = true;
+    // if(is_next_word_like_this(context, CONTINUE_word)) is_oper = true;
+    // if(is_next_word_like_this(context, START_word)) is_oper = true;
+    // if(is_next_word_like_this(context, END_word)) is_oper = true;
+    // if(is_next_word_like_this(context, print_op)) is_oper = true;
+    // if(is_next_word_like_this(context, scan_op)) is_oper = true;
+    // if(is_next_word_like_this(context, greater_word)) is_oper = true;
+    // if(is_next_word_like_this(context, less_word)) is_oper = true;
+    // if(is_next_word_like_this(context, equal_word)) is_oper = true;
+    // if(is_next_word_like_this(context, ASSIGNMENT_word)) is_oper = true;
+    // if(is_next_word_like_this(context, sqrt_op)) is_oper = true;
 
     //TODO убрать эти ифы!!!!!!!!!
 
 
-    context->pos = start_pos;
-    printf("is oper = %d\n", is_oper);
-    return is_oper;
+    // context->pos = start_pos;
+    // printf("is oper = %d\n", is_oper);
+    // return is_oper;
 }
 //-----------------------------------------------------
 node_t* get_oper(lex_analysis_context* context){
     assert(context);
     int start_pos = context->pos;
 
-    if(is_next_word_like_this(context, open_bracket)) return _OP(OPBRACKET);
-    if(is_next_word_like_this(context, close_bracket)) return _OP(CLBRACKET);
-    if(is_next_word_like_this(context, IF_word)) return _OP(IF);
-    if(is_next_word_like_this(context, SEPARATOR_word)) return _OP(SEPAR);
-    if(is_next_word_like_this(context, DECLARATION_VAR_word)){
-        context->pos = start_pos;
-        return get_decl_var(context);
+    size_t len_op_arr = sizeof(arr) / sizeof(arr[0]);
+    for(size_t i = 0; i < len_op_arr; i++){
+        if(is_next_word_like_this(context, arr[i].token_name)){
+            if(strcmp(arr[i].token_name, decl_var_token.token_name) == 0){ 
+                context->pos = start_pos;
+                return get_decl_var(context);
+            }
+            if(strcmp(arr[i].token_name, decl_func_token.token_name) == 0){
+                context->pos = start_pos;
+                return get_decl_func(context);
+            }
+            return _OP(arr[i].op_type);
+        }
     }
-    if(is_next_word_like_this(context, DECLARATION_FUNC_word)){
-        context->pos = start_pos;
-        return get_decl_func(context);
-    }
-    if(is_next_word_like_this(context, CALL_word)) return _OP(CALL);
-    if(is_next_word_like_this(context, RETURN_word)) return _OP(RETURN);
-    if(is_next_word_like_this(context, ADD_word)) return _OP(ADD);
-    if(is_next_word_like_this(context, SUB_word)) return _OP(SUB);
-    if(is_next_word_like_this(context, MUL_word)) return _OP(MUL);
-    if(is_next_word_like_this(context, DIV_word)) return _OP(DIV);
-    if(is_next_word_like_this(context, open_brace)) return _OP(OPBRACE);
-    if(is_next_word_like_this(context, close_brace)) return _OP(CLBRACE);
-    if(is_next_word_like_this(context, WHILE_word)) return _OP(WHILE);
-    if(is_next_word_like_this(context, BREAK_word)) return _OP(BREAK);
-    if(is_next_word_like_this(context, CONTINUE_word)) return _OP(CONTINUE);
-    if(is_next_word_like_this(context, START_word)) return _OP(START);
-    if(is_next_word_like_this(context, END_word)) return _OP(END);
-    if(is_next_word_like_this(context, print_op)) return _OP(PRINT);
-    if(is_next_word_like_this(context, scan_op)) return _OP(SCAN);
-    if(is_next_word_like_this(context, greater_word)) return _OP(GREATER);
-    if(is_next_word_like_this(context, less_word)) return _OP(LESS);
-    if(is_next_word_like_this(context, equal_word)) return _OP(EQUAL);
-    if(is_next_word_like_this(context, ASSIGNMENT_word)) return _OP(ASSIGN);
-    if(is_next_word_like_this(context, sqrt_op)) return _OP(SQRT);
+    return NULL;
+    // if(is_next_word_like_this(context, open_bracket)) return _OP(OPBRACKET);
+    // if(is_next_word_like_this(context, close_bracket)) return _OP(CLBRACKET);
+    // if(is_next_word_like_this(context, IF_word)) return _OP(IF);
+    // if(is_next_word_like_this(context, SEPARATOR_word)) return _OP(SEPAR);
+    // if(is_next_word_like_this(context, DECLARATION_VAR_word)){
+    //     context->pos = start_pos;
+    //     return get_decl_var(context);
+    // }
+    // if(is_next_word_like_this(context, DECLARATION_FUNC_word)){
+    //     context->pos = start_pos;
+    //     return get_decl_func(context);
+    // }
+    // if(is_next_word_like_this(context, CALL_word)) return _OP(CALL);
+    // if(is_next_word_like_this(context, RETURN_word)) return _OP(RETURN);
+    // if(is_next_word_like_this(context, ADD_word)) return _OP(ADD);
+    // if(is_next_word_like_this(context, SUB_word)) return _OP(SUB);
+    // if(is_next_word_like_this(context, MUL_word)) return _OP(MUL);
+    // if(is_next_word_like_this(context, DIV_word)) return _OP(DIV);
+    // if(is_next_word_like_this(context, open_brace)) return _OP(OPBRACE);
+    // if(is_next_word_like_this(context, close_brace)) return _OP(CLBRACE);
+    // if(is_next_word_like_this(context, WHILE_word)) return _OP(WHILE);
+    // if(is_next_word_like_this(context, BREAK_word)) return _OP(BREAK);
+    // if(is_next_word_like_this(context, CONTINUE_word)) return _OP(CONTINUE);
+    // if(is_next_word_like_this(context, START_word)) return _OP(START);
+    // if(is_next_word_like_this(context, END_word)) return _OP(END);
+    // if(is_next_word_like_this(context, print_op)) return _OP(PRINT);
+    // if(is_next_word_like_this(context, scan_op)) return _OP(SCAN);
+    // if(is_next_word_like_this(context, greater_word)) return _OP(GREATER);
+    // if(is_next_word_like_this(context, less_word)) return _OP(LESS);
+    // if(is_next_word_like_this(context, equal_word)) return _OP(EQUAL);
+    // if(is_next_word_like_this(context, ASSIGNMENT_word)) return _OP(ASSIGN);
+    // if(is_next_word_like_this(context, sqrt_op)) return _OP(SQRT);
 
 
     return NULL;
@@ -327,7 +351,7 @@ node_t* get_decl_var(lex_analysis_context* context){
     assert(context);
 
     //int start_pos = context->pos;
-    if(!is_next_word_like_this(context, DECLARATION_VAR_word)){
+    if(!is_next_word_like_this(context, decl_var_token.token_name)){
         printf("error call get_decl_var()\n");
         assert(0);
         return NULL;
@@ -353,7 +377,7 @@ node_t* get_decl_func(lex_analysis_context* context){
     assert(context);
 
     //int start_pos = context->pos;
-    if(!is_next_word_like_this(context, DECLARATION_FUNC_word)){
+    if(!is_next_word_like_this(context, decl_func_token.token_name)){
         printf("error call get_decl_func()\n");
         assert(0);
         return NULL;
@@ -385,7 +409,7 @@ bool is_var(lex_analysis_context* context){
     }
 
     skip_non_signif_symb(context);
-    if(is_next_word_like_this(context, open_bracket)){
+    if(is_next_word_like_this(context, op_bracket_token.token_name)){
         context->pos = start_pos;
         return false;
     }
@@ -462,7 +486,8 @@ bool skip_comments(lex_analysis_context* context){
     if(is_next_word_like_this(context, start_comment_word)){
         int symb_in_comm = 0;
         is_there_comment = true;
-        while(!is_next_word_like_this(context, end_comment_word) && context->str[context->pos] != '\n'){
+        // fix comments
+        while(!is_next_word_like_this(context, end_comment_word) /* && context->str[context->pos] != '\n' */){
             context->pos++;
             symb_in_comm++;
             if(symb_in_comm > 100){ //тут потом просто проверка на завершуюший символ нужна, пока так чтобы бесконечного цикла не было
