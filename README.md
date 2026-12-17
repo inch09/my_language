@@ -59,3 +59,9 @@ greater_word = "давит на грудь";\
 less_word = "может встретить на пути";\
 equal_word = "грязный как";\
 ыqrt_op = "sqrt";__\
+
+Квадратка на моем языке:
+![](quadratka.png)
+AST квадратки:
+![](ast.png)
+
