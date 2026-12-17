@@ -4,6 +4,34 @@
 #include "lexical_analysis.h"
 #include <assert.h>
 #include <string.h>
+
+struct tokens{
+    const char* token_name;
+    node_t* token_node;
+    type_of_node node_type;
+};
+//-----------------------------------------------------
+tokens op_bracket_token = {"(", };
+tokens cl_bracket_token = {"(", };
+tokens if_word_token = {"(", };
+tokens assignment_token = {"(", };
+tokens separator_token = {"(", };
+tokens decl_var_token = {"(", };
+tokens decl_func_token = {"(", };
+tokens call_token = {"(", };
+tokens return_token = {"(", };
+tokens add_token = {"(", };
+tokens sub_token = {"(", };
+tokens mul_token = {"(", };
+tokens div_token = {"(", };
+tokens op_brace_token = {"(", };
+tokens cl_brace_token = {"(", };
+
+
+//-----------------------------------------------------
+tokens arr[] = {
+
+}
 //-----------------------------------------------------
 const char* start_comment_word = "//"; //потом что-нибудь с сектором газа придумать
 const char* end_comment_word = "//";
@@ -229,6 +257,8 @@ bool is_oper(lex_analysis_context* context){
     if(is_next_word_like_this(context, equal_word)) is_oper = true;
     if(is_next_word_like_this(context, ASSIGNMENT_word)) is_oper = true;
     if(is_next_word_like_this(context, sqrt_op)) is_oper = true;
+
+    //TODO убрать эти ифы!!!!!!!!!
 
 
     context->pos = start_pos;

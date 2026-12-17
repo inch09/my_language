@@ -285,7 +285,7 @@ node_t* get_declaration_func(arr_tokens_context* context){
 
     if(GETTYPE(context) != FUNC) return syntax_error("declaration func without name");
 
-    char* func_name = context->tokens.arr[context->ind_in_arr]->val.func_name;
+    char* func_name = context->tokens.arr[context->ind_in_arr]->val.func_name;//current_name or current_token
     node_t* func_node =  _FUNC(func_name);
     context->ind_in_arr++;
     link_nodes(declaration_node, func_node, NULL);
@@ -322,6 +322,7 @@ node_t* get_declaration_func(arr_tokens_context* context){
     link_nodes(func_node, global_connect_node, NULL);
     node_t* current_connect_node = global_connect_node;
 
+    //without param dsl
     while((GETTYPE(context) != OP || GETOPTYPE(context) != CLBRACE)){
         node_t* node = NULL;
         node_t* new_connect_node = _OP(CONNECT_NODE);
