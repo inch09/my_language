@@ -8,7 +8,7 @@ int main(){
     FILE* viz_file = fopen("tree.txt", "w");
     assert(viz_file); 
 
-    char* str = create_str_buffer("my_lang_prog.txt");
+    char* str = create_str_buffer("quadratic.txt");
 
     lex_analysis_context context = {.str = str, .pos = 0};
     variable_arr var_arr = {};

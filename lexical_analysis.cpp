@@ -152,17 +152,37 @@ arr_of_tokens lexical_analyzis(lex_analysis_context* context){
 //-----------------------------------------------------
 bool is_num(lex_analysis_context* context){
     assert(context);
-    char our_symb = context->str[context->pos];
-    return (our_symb >= '0' && our_symb <= '9');
+    int start_pos = context->pos;
+    // char our_symb = context->str[context->pos];
+    size_t len_num_arr = sizeof(numbers) / sizeof(numbers[0]);
+    for(size_t i = 0; i < len_num_arr; i++){
+        if(is_next_word_like_this(context, numbers[i].str_num)){
+            context->pos = start_pos;
+            return true;
+        }
+    }
+    return false;
 }
 //-----------------------------------------------------
 node_t* get_number(lex_analysis_context* context){
     assert(context);
     int value = 0;
-    while(context->str[context->pos] >= '0' &&
-          context->str[context->pos] <= '9'){
-        value = value * 10 + context->str[context->pos] - '0';
-        context->pos++;
+    // while(context->str[context->pos] >= '0' &&
+    //       context->str[context->pos] <= '9'){
+    //     value = value * 10 + context->str[context->pos] - '0';
+    //     context->pos++;
+    // }
+    size_t len_num_arr = sizeof(numbers) / sizeof(numbers[0]);
+    while(true){
+        int count_num = 0;
+        for(size_t i = 0; i < len_num_arr; i++){
+            if(is_next_word_like_this(context, numbers[i].str_num)){
+                value = value * 10 + numbers[i].num;
+                count_num++;
+                break;
+            }
+        }
+        if(count_num == 0) break;
     }
     return _NUM(value);
 }
