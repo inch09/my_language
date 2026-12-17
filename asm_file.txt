@@ -1,41 +1,61 @@
 PUSH 0
 POPR CX
 JMP start_tag
-:solveQuadr
-IN
-PUSH 0
-POPR AX
-POPM [AX]
-IN
+:fact
+PUSH 1
 PUSH 1
 POPR AX
 POPM [AX]
-IN
-PUSH 2
+:start_of_while_0
+PUSH 0
+POPR AX
+PSHM [AX]
+PUSH 1
+JBE end_of_while_0
+PUSH 1
+POPR AX
+PSHM [AX]
+PUSH 0
+POPR AX
+PSHM [AX]
+MUL
+PUSH 1
 POPR AX
 POPM [AX]
 PUSH 0
 POPR AX
 PSHM [AX]
 PUSH 1
-POPR AX
-PSHM [AX]
-JNE end_of_if_0
-PUSH 0
+SUB
 PUSH 0
 POPR AX
 POPM [AX]
-:end_of_if_0
-PUSH 0
+JMP start_of_while_0
+:end_of_while_0
+PUSH 1
 POPR AX
 PSHM [AX]
 POPR BX
 RET
 :start_tag
+IN
+PUSH 2
+POPR AX
+POPM [AX]
 
-CALL solveQuadr
+PUSH 2
+POPR AX
+PSHM [AX]
+PUSH 0
+POPR AX
+POPM [AX]
+CALL fact
 PSHR BX
 PUSH 3
 POPR AX
 POPM [AX]
+PUSH 3
+POPR AX
+PSHM [AX]
+OUT
 HLT

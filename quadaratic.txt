@@ -1,19 +1,17 @@
-intf solveQuadr(){
-    int a = scanf;
-    int b = scanf;
-    int c = scanf;
-
-    if(a == b){
-        a = 0;
-    } 
-
-    return a;
+intf fact(int n){
+    int fact = 1;
+    while(n > 1){
+        fact = fact * n;
+        n = n - 1;
+    }
+    return fact;
 }
 
 
 
 <start>
-
-int d = call solveQuadr();
+int num = scanf;
+int d = call fact(num);
+printf(d);
 
 <end>
