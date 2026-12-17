@@ -88,6 +88,7 @@ node_t* get_prior(arr_tokens_context* context){
     }
     if(GETTYPE(context) == NUM) return get_num(context);
     if(GETTYPE(context) == VAR) return get_var(context);
+    if(GETTYPE(context) == OP && GETOPTYPE(context) == SQRT) return get_sqrt(context);
 
     return syntax_error("unknown type of prior");
 }
@@ -112,6 +113,25 @@ node_t* get_var(arr_tokens_context* context){
     context->ind_in_arr++;
 
     return var_node;
+}
+//-----------------------------------------------------------
+node_t* get_sqrt(arr_tokens_context* context){
+    assert(context);
+    if(GETTYPE(context) != OP || GETOPTYPE(context) != SQRT) return syntax_error("error call get_sqrt()");
+    node_t* sqrt_node =  _OP(SQRT);
+    context->ind_in_arr++;
+
+    if(GETTYPE(context) != OP || GETOPTYPE(context) != OPBRACKET) return syntax_error("forget open bracket after sqrt");
+    context->ind_in_arr++;
+
+    node_t* add_node = get_add(context);
+    link_nodes(sqrt_node, add_node, NULL);
+
+    if(GETTYPE(context) != OP || GETOPTYPE(context) != CLBRACKET) return syntax_error("forget close bracket after sqrt");
+    context->ind_in_arr++;
+
+
+    return sqrt_node;
 }
 //-----------------------------------------------------------
 node_t* get_op(arr_tokens_context* context){

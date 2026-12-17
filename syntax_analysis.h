@@ -21,6 +21,8 @@ node_t* get_mul(arr_tokens_context* context);
 node_t* get_prior(arr_tokens_context* context);
 node_t* get_num(arr_tokens_context* context);
 node_t* get_var(arr_tokens_context* context);
+node_t* get_sqrt(arr_tokens_context* context);
+
 node_t* get_op(arr_tokens_context* context);
 node_t* get_if(arr_tokens_context* context);
 node_t* get_assign(arr_tokens_context* context);

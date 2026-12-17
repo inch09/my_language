@@ -155,6 +155,7 @@ void process_op_node(node_t* node, compilation_context* context){
     else if(op_type == SUB) process_arithm_op_node(node, context);
     else if(op_type == MUL) process_arithm_op_node(node, context);
     else if(op_type == DIV) process_arithm_op_node(node, context);
+    else if(op_type == SQRT) process_sqrt_op_node(node, context);
     else if(op_type == WHILE) process_while_node(node, context);
     else if(op_type == BREAK) process_break_node(node, context);
     else if(op_type == CONTINUE) process_continue_node(node, context);
@@ -768,6 +769,27 @@ void assign_value_to_var(node_t* node, compilation_context* context){
     fprintf(context->asm_file, "POPR AX\n");
     fprintf(context->asm_file, "POPM [AX]\n");    
     //здесь предполагается что в стек запушено значение для присваивания
+}
+//--------------------------------------------------
+void process_sqrt_op_node(node_t* node, compilation_context* context){
+    assert(node);
+    assert(context);
+
+    if(get_node_type(node) != OP  && get_node_op_type(node) != SQRT){
+        printf("error call process_sqrt_op_node()");
+        assert(0);
+        return;
+    }
+
+    if(is_node_have_left(node)) from_ast_to_asm(node->left, context);
+    else{
+        printf("SQRT_OP do not have argument\n");
+        assert(0);
+    }
+
+    fprintf(context->asm_file, "SQRT\n");
+
+    return;
 }
 //--------------------------------------------------
 void process_arithm_op_node(node_t* node, compilation_context* context){

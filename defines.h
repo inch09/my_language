@@ -49,7 +49,8 @@ enum type_of_operation{
     SCAN = 22,
     GREATER = 23,
     LESS = 24,
-    EQUAL = 25
+    EQUAL = 25,
+    SQRT = 26
 };
 //-----------------------------------------------------------------
 struct variable{

@@ -1,9 +1,10 @@
 general ::= {op \{continue, break, return}}+
 add ::= mul {['+''-']mul}* //expression rename 
 mul ::= prior {['*''/']prior}* 
-prior ::= '('add')' | var | num
+prior ::= '('add')' | var | num | sqrt
 num ::= ['0'-'9']+
 var ::= ['a'-'z']+
+sqrt ::= "sqrt"'('add')'
 func ::= ['a'-'z''A'-'Z']{['a'-'z''A'-'Z''0'-'9']*}
 op ::= if | assign | declaration_var | declaration_func | call | return | break | continue | while | start | end | print | scan;
 assign ::= var '=' add | call | scan';'

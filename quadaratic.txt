@@ -1,17 +1,27 @@
-intf fact(int n){
-    int fact = 1;
-    while(n > 1){
-        fact = fact * n;
-        n = n - 1;
+intf solveQuadrat(){
+    int a = scanf;
+    int b = scanf;
+    int c = scanf;
+    
+    if(a == 0){
+        if(b == 0){
+            if(c == 0){
+                printf(6767);
+                return 0;
+            }
+            printf(0-6767);
+            return 0;
+        }
+        printf((0-c)/b);
+        return 0;
     }
-    return fact;
+    printf(78788);
+    return 0;
 }
 
 
-
 <start>
-int num = scanf;
-int d = call fact(num);
+int d = call solveQuadrat();
 printf(d);
 
 <end>

@@ -33,6 +33,7 @@ const char* scan_op = "scanf";
 const char* greater_word = ">"; 
 const char* less_word = "<";
 const char* equal_word = "==";
+const char* sqrt_op = "sqrt";
 //-----------------------------------------------------
 const char* arr_func[] = {"pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
 // const char* arr_unary_func[] = {"sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
@@ -227,6 +228,8 @@ bool is_oper(lex_analysis_context* context){
     if(is_next_word_like_this(context, less_word)) is_oper = true;
     if(is_next_word_like_this(context, equal_word)) is_oper = true;
     if(is_next_word_like_this(context, ASSIGNMENT_word)) is_oper = true;
+    if(is_next_word_like_this(context, sqrt_op)) is_oper = true;
+
 
     context->pos = start_pos;
     printf("is oper = %d\n", is_oper);
@@ -268,6 +271,8 @@ node_t* get_oper(lex_analysis_context* context){
     if(is_next_word_like_this(context, less_word)) return _OP(LESS);
     if(is_next_word_like_this(context, equal_word)) return _OP(EQUAL);
     if(is_next_word_like_this(context, ASSIGNMENT_word)) return _OP(ASSIGN);
+    if(is_next_word_like_this(context, sqrt_op)) return _OP(SQRT);
+
 
     return NULL;
 }
