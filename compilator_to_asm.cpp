@@ -530,11 +530,6 @@ void process_call_recursive(node_t* node, compilation_context* context){
         fprintf(context->asm_file, "POPM [AX]\n");
         //это я в оперативку положил переменную с учетом номера вызова функции
     }
-    // //присваиваем параметру значение
-    // fprintf(context->asm_file, "PUSH %d\n", ind_of_param);
-    // fprintf(context->asm_file, "POPR AX\n");
-    // fprintf(context->asm_file, "POPM [AX]\n");
-    //теперь все переменные локальные лежат в оперативке
 
     UP_CX
     //увеличиваю СX на один
