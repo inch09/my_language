@@ -5,6 +5,18 @@
 #include <string.h>
 #include <assert.h>
 //----------------------------------------------------------
+#define DOWN_CX fprintf(context->asm_file, "PSHR CX\n");\
+                fprintf(context->asm_file, "PUSH 1\n");\
+                fprintf(context->asm_file, "SUB\n");\
+                fprintf(context->asm_file, "POPR CX\n");
+//----------------------------------------------------------
+#define UP_CX fprintf(context->asm_file, "PSHR CX\n");\
+              fprintf(context->asm_file, "PUSH 1\n");\
+              fprintf(context->asm_file, "ADD\n");\
+              fprintf(context->asm_file, "POPR CX\n");
+//----------------------------------------------------------
+
+//----------------------------------------------------------
 const int ind_ram_for_recurs = 340;
 //регистр CX будет отвечать за номер вызова рекурсивной функции
 //----------------------------------------------------------

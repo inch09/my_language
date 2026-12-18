@@ -119,7 +119,6 @@ arr_of_tokens lexical_analyzis(lex_analysis_context* context){
 
     // for debug
     for(size_t i = 0; i < tokens.count_tokens - 1; i++){
-        printf("i = %zu\n", i);
         assert(tokens.arr[i]);
         link_nodes(tokens.arr[i], NULL, tokens.arr[i+1]);
     }
@@ -569,7 +568,6 @@ bool is_next_word_like_this(lex_analysis_context* context, const char* word_of_i
         return false;
     } 
 
-    printf("true\n");
     return true;
 }
 //-----------------------------------------------------------
