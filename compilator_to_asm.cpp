@@ -359,13 +359,7 @@ void process_declaration_recursive(node_t* node, compilation_context* context){
         return;
     }
     //тут потом будет обработка параметров
-    if(is_recursive){
-        //уменьшаем счетчик вызовов на один
-        fprintf(context->asm_file, "PSHR CX\n");
-        fprintf(context->asm_file, "PUSH 1\n");
-        fprintf(context->asm_file, "SUB\n");
-        fprintf(context->asm_file, "POPR CX\n");
-    }
+    if(is_recursive) DOWN_CX //уменьшаем счетчик вызовов на один
     fprintf(context->asm_file, "RET\n\n");
     return;
 }
@@ -443,12 +437,7 @@ void process_call_node(node_t* node, compilation_context* context){
     if(is_recursive){
         bool is_ext_call = is_ext_call_recursive(node, context, func_name);
         if(!is_ext_call ) return process_call_recursive(node, context);
-         
-        fprintf(context->asm_file, "PSHR CX\n");
-        fprintf(context->asm_file, "PUSH 1\n");
-        fprintf(context->asm_file, "ADD\n");
-        fprintf(context->asm_file, "POPR CX\n");
-        //увеличиваю СX на один
+        UP_CX //увеличиваю СX на один
     }
     if(ind_of_func < 0){
         printf("function %s not found\n", func_name);
@@ -547,10 +536,7 @@ void process_call_recursive(node_t* node, compilation_context* context){
 
     //теперь все переменные локальные лежат в оперативке
 
-    fprintf(context->asm_file, "PSHR CX\n");
-    fprintf(context->asm_file, "PUSH 1\n");
-    fprintf(context->asm_file, "ADD\n");
-    fprintf(context->asm_file, "POPR CX\n");
+    UP_CX
     //увеличиваю СX на один
     
     from_ast_to_asm(node->right, context);
@@ -658,10 +644,7 @@ void process_return_recursive_node(node_t* node, compilation_context* context){
     int sum_local_vars_and_params = count_local_vars + context->arr_of_func.arr[ind_ret_func].count_parameters;
 
     //уменьшаем счетчик вызовов на один
-    fprintf(context->asm_file, "PSHR CX\n");
-    fprintf(context->asm_file, "PUSH 1\n");
-    fprintf(context->asm_file, "SUB\n");
-    fprintf(context->asm_file, "POPR CX\n");
+    DOWN_CX
 
     for(int i = 0; i < sum_local_vars_and_params; i++){
         fprintf(context->asm_file, "PUSH %d\n", ind_ram_for_recurs);
