@@ -32,42 +32,42 @@ __Теперь поговорим о фичах нашего языка:__
 И теперь самое интересное: тема языка - творчество группы __"Сектор газа"__
 Вот лексика языка:
 //-----------------------------------------------------
-__const op_tokens op_bracket_token = {"реально", OPBRACKET};
-const op_tokens cl_bracket_token = {"оооу", CLBRACKET};
-const op_tokens if_word_token = {"мальчики опять надеются что", IF};
-const op_tokens assignment_token = {"как", ASSIGN};
-const op_tokens separator_token = {"ХОЙ", SEPAR};
-const op_tokens decl_var_token = {"панковал один лишь", DECLARATION};
-const op_tokens decl_func_token = {"я придумал как нам быть", DECLARATION};
-const op_tokens call_token = {"твой звонок раздастся ночью", CALL};
-const op_tokens return_token = {"и обугленный фильтр на пальцах мне оставил", RETURN};
-const op_tokens add_token = {"наливай опять", ADD}; // наливай опять
-const op_tokens sub_token = {"худеет на глазах от", SUB}; // худеет на глазах от
-const op_tokens mul_token = {"хлещет самогон с", MUL}; // хлещет самогон с
-const op_tokens div_token = {"завален пузырями от", DIV}; // завален пузырями от
-const op_tokens op_brace_token = {"эта ночь нам покажется сном", OPBRACE};
-const op_tokens cl_brace_token = {"ты уйдешь когда настанет рассвет", CLBRACE};
-const op_tokens while_token = {"я бы конечно заругался, только", WHILE};
-const op_tokens break_token = {"на все плевать", BREAK};
-const op_tokens continue_token = {"надо дальше подвигать свои дела", CONTINUE};
-const op_tokens start_token = {"<солнце осветило горизонт>", START};
-const op_tokens end_token = {"<пора домой>", END};
-const op_tokens print_token = {"коню кричал", PRINT};
-const op_tokens scan_token = {"слышу вой", SCAN};
-const op_tokens greater_token = {"давит на грудь", GREATER};
-const op_tokens less_token = {"может встретить на пути", LESS};
-const op_tokens equal_token = {"грязный как", EQUAL};
-const op_tokens sqrt_token = {"sqrt", SQRT};
-//-----------------------------------------------------
-const number zero = {"ноль", 0};
-const number one = {"один", 1};
-const number two = {"два", 2};
-const number three = {"три", 3};
-const number four = {"четыре", 4};
-const number five = {"пять", 5};
-const number six = {"шесть", 6};
-const number seven = {"семь", 7};
-const number eight = {"восемь", 8};
+__const op_tokens op_bracket_token = {"реально", OPBRACKET};\
+const op_tokens cl_bracket_token = {"оооу", CLBRACKET};\
+const op_tokens if_word_token = {"мальчики опять надеются что", IF};\
+const op_tokens assignment_token = {"как", ASSIGN};\
+const op_tokens separator_token = {"ХОЙ", SEPAR};\
+const op_tokens decl_var_token = {"панковал один лишь", DECLARATION};\
+const op_tokens decl_func_token = {"я придумал как нам быть", DECLARATION};\
+const op_tokens call_token = {"твой звонок раздастся ночью", CALL};\
+const op_tokens return_token = {"и обугленный фильтр на пальцах мне оставил", RETURN};\
+const op_tokens add_token = {"наливай опять", ADD}; // наливай опять\
+const op_tokens sub_token = {"худеет на глазах от", SUB}; // худеет на глазах от\
+const op_tokens mul_token = {"хлещет самогон с", MUL}; // хлещет самогон с\
+const op_tokens div_token = {"завален пузырями от", DIV}; // завален пузырями от\
+const op_tokens op_brace_token = {"эта ночь нам покажется сном", OPBRACE};\
+const op_tokens cl_brace_token = {"ты уйдешь когда настанет рассвет", CLBRACE};\
+const op_tokens while_token = {"я бы конечно заругался, только", WHILE};\
+const op_tokens break_token = {"на все плевать", BREAK};\
+const op_tokens continue_token = {"надо дальше подвигать свои дела", CONTINUE};\
+const op_tokens start_token = {"<солнце осветило горизонт>", START};\
+const op_tokens end_token = {"<пора домой>", END};\
+const op_tokens print_token = {"коню кричал", PRINT};\
+const op_tokens scan_token = {"слышу вой", SCAN};\
+const op_tokens greater_token = {"давит на грудь", GREATER};\
+const op_tokens less_token = {"может встретить на пути", LESS};\
+const op_tokens equal_token = {"грязный как", EQUAL};\
+const op_tokens sqrt_token = {"sqrt", SQRT};\
+//-----------------------------------------------------\
+const number zero = {"ноль", 0};\
+const number one = {"один", 1};\
+const number two = {"два", 2};\
+const number three = {"три", 3};\
+const number four = {"четыре", 4};\
+const number five = {"пять", 5};\
+const number six = {"шесть", 6};\
+const number seven = {"семь", 7};\
+const number eight = {"восемь", 8};\
 const number nine = {"девять", 9};__
 
 Квадратка на моем языке:
