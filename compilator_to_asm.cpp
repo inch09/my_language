@@ -359,7 +359,9 @@ void process_declaration_recursive(node_t* node, compilation_context* context){
         return;
     }
     //тут потом будет обработка параметров
-    if(is_recursive) DOWN_CX //уменьшаем счетчик вызовов на один
+    if(is_recursive){
+        DOWN_CX //уменьшаем счетчик вызовов на один
+    }
     fprintf(context->asm_file, "RET\n\n");
     return;
 }
@@ -532,13 +534,10 @@ void process_call_recursive(node_t* node, compilation_context* context){
     // fprintf(context->asm_file, "PUSH %d\n", ind_of_param);
     // fprintf(context->asm_file, "POPR AX\n");
     // fprintf(context->asm_file, "POPM [AX]\n");
-
-
     //теперь все переменные локальные лежат в оперативке
 
     UP_CX
     //увеличиваю СX на один
-    
     from_ast_to_asm(node->right, context);
     //тут мы присваиваем нашему параметру значение
     fprintf(context->asm_file, "PUSH %d\n", ind_of_param);
