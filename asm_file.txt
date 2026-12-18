@@ -1,7 +1,7 @@
 PUSH 0
 POPR CX
 JMP start_tag
-:solveQuadrat
+:sKvadratkoi
 IN
 PUSH 0
 POPR AX
@@ -172,7 +172,7 @@ POPR BX
 RET
 :start_tag
 
-CALL solveQuadrat
+CALL sKvadratkoi
 PSHR BX
 PUSH 6
 POPR AX

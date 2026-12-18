@@ -14,8 +14,8 @@ struct number{
     int num;
 };
 //-----------------------------------------------------
-const op_tokens op_bracket_token = {"(", OPBRACKET};
-const op_tokens cl_bracket_token = {")", CLBRACKET};
+const op_tokens op_bracket_token = {"реально", OPBRACKET};
+const op_tokens cl_bracket_token = {"оооу", CLBRACKET};
 const op_tokens if_word_token = {"мальчики опять надеются что", IF};
 const op_tokens assignment_token = {"как", ASSIGN};
 const op_tokens separator_token = {"ХОЙ", SEPAR};
