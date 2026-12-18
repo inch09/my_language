@@ -70,7 +70,7 @@ const number eight = {"восемь", 8};\
 const number nine = {"девять", 9};__
 
 Квадратка на моем языке:
-![](quadratka.png)
+![](qudr_code.png)
 AST квадратки:
 ![](ast.png)
 
